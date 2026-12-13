@@ -6,6 +6,7 @@ import { validateProfile, validatePassword } from '../utils/validators.js'
 const usersKey='paynovix.users'
 const sessionKey='paynovix.session'
 const demoKey='paynovix.demo'
+const demoName='Monsieur'
 const users=()=>{const records=read(usersKey,[]);return Array.isArray(records)?records:[]}
 const normalize=email=>email.trim().toLowerCase()
 const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')
@@ -33,14 +34,14 @@ function session(user,remember){
 }
 export function currentUser(){
  const demo=read(demoKey,null,sessionStorage)
- if(demo?.demo)return demo
+ if(demo?.demo)return {...demo,name:demoName}
  const id=read(sessionKey,null,sessionStorage)||read(sessionKey,null)
  const user=users().find(u=>u.id===id)
  return user?profile(user):null
 }
 export function openDemo(){
  logout()
- const user={id:'demo',name:'Amine',email:'',demo:true}
+ const user={id:'demo',name:demoName,email:'',demo:true}
  write(demoKey,user,sessionStorage)
  return user
 }

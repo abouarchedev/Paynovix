@@ -37,9 +37,9 @@ Le déploiement statique doit rediriger les URL de l’application vers `index.h
 
 ## Aperçu
 
-![Tableau de bord Paynovix et données de démonstration](docs/refonte-tableau-de-bord.jpg)
+Depuis la page de connexion, cliquez sur **Explorer la démonstration**. Le tableau de bord vous accueille avec **« Bonjour, Monsieur ! »** et affiche des transactions, des budgets et des cartes fictives.
 
-[Rendu mobile en mode sombre](docs/refonte-mobile-sombre.jpg) · [Ressources et vérifications de la refonte](docs/UI-RESOURCES.md)
+[Ressources et vérifications de la refonte](docs/UI-RESOURCES.md)
 
 ## Stack et architecture
 

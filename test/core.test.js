@@ -5,7 +5,7 @@ import { makeCard, networks, primaryCard, updateCardStatus } from '../src/data/c
 import { addMerchant } from '../src/data/merchants.js'
 import { prepareAvatar } from '../src/services/avatarService.js'
 import { financeKey, read, write } from '../src/services/storageService.js'
-import { currentUser, logout, login, register, updateProfile, changePassword } from '../src/services/authService.js'
+import { currentUser, logout, login, openDemo, register, updateProfile, changePassword } from '../src/services/authService.js'
 import { cachedRates, getRates, endpoint, parseRates, rateBetween } from '../src/services/currencyService.js'
 import { minor, openingBalanceInput, openingBalanceMinor, toMad } from '../src/utils/amounts.js'
 import { periodRange } from '../src/utils/dates.js'
@@ -157,6 +157,13 @@ test('Taux : contrôle du schéma, cache et regroupement des requêtes',async co
  localStorage.setItem(cacheKeyForTest,'{')
  assert.equal(cachedRates(),null)
 })
+test('La démonstration utilise le même nom pour une session neuve ou existante',()=>{
+ assert.equal(openDemo().name,'Monsieur')
+ write('paynovix.demo',{id:'demo',name:'Amine',email:'',demo:true},sessionStorage)
+ assert.deepEqual(currentUser(),{id:'demo',name:'Monsieur',email:'',demo:true})
+ logout()
+})
+
 test('Un compte neuf démarre sans mouvement, ni budget, ni démo',()=>{
  const data=initialData()
  assert.deepEqual(data.transactions,[])
