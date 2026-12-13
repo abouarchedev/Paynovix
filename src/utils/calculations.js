@@ -1,0 +1,61 @@
+import { normalizeSearch, transactionMatches } from '../data/merchants.js'
+import { day, dateLabel, periodRange } from './dates.js'
+
+export function filtered(items,{period='all',start,end,type='',category='',query='',cardId=''}={},categories=[],cards=[]){
+ const [first,last]=periodRange(period,start,end)
+ const term=normalizeSearch(query)
+ return items.filter(t=>(!first||t.date>=first)&&(!last||t.date<=last)&&(!type||t.type===type)&&(!category||t.category===category)&&(!cardId||t.cardId===cardId)&&(!term||transactionMatches(t,term,cards.find(card=>card.id===t.cardId))||normalizeSearch(categories.find(c=>c.id===t.category)?.name||'').includes(term)))
+}
+export function totals(items){
+ let income=0,expense=0
+ for(const t of items){if(t.type==='income')income+=t.mad;else expense+=t.mad}
+ const balance=income-expense
+ return {income,expense,balance,saving:income?100*balance/income:0,count:items.length}
+}
+
+export function accountBalance(data){
+ return (data.openingBalance??0)+totals(data.transactions).balance
+}
+
+export function balanceFits(openingBalance,transactions){
+ return Number.isSafeInteger(openingBalance)&&Number.isSafeInteger(transactions.reduce((sum,t)=>sum+t.mad,Math.abs(openingBalance)))
+}
+
+export function balanceActivity(data,[start,end]){
+ const startingBalance=(data.openingBalance??0)+totals(start?data.transactions.filter(t=>t.date<start):[]).balance
+ const items=data.transactions.filter(t=>(!start||t.date>=start)&&(!end||t.date<=end))
+ return {startingBalance,items}
+}
+
+export function budgetUsage(d){
+ const month=filtered(d.transactions,{period:'month',type:'expense'})
+ return d.budgets.map(b=>{
+  const spent=totals(month.filter(t=>!b.category||t.category===b.category)).expense
+  return {...b,spent,percent:100*spent/b.amount,name:d.categories.find(c=>c.id===b.category)?.name||'Budget global'}
+ })
+}
+
+export function timeSeries(items,bucket='month',fill=false,startingBalance=0){
+ const groups=new Map()
+ const byDay=bucket==='day'
+ const getKey=t=>byDay?t.date:t.date.slice(0,7)+'-01'
+ if(fill){
+  const now=new Date()
+  for(let i=5;i>=0;i--)groups.set(day(new Date(now.getFullYear(),now.getMonth()-i,1)),[])
+ }
+ for(const t of items){
+  const key=getKey(t)
+  if(!groups.has(key))groups.set(key,[])
+  groups.get(key).push(t)
+ }
+ let balance=startingBalance
+ return [...groups.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([key,rows])=>{
+  const t=totals(rows)
+  balance+=t.balance
+  return {key,label:dateLabel(key,byDay?{day:'numeric',month:'short'}:{month:'short'}),...t,cumulative:balance}
+ })
+}
+
+export function spendingGroups(items,categories){
+ return categories.filter(c=>c.type==='expense').map(c=>({...c,value:totals(items.filter(t=>t.category===c.id)).expense})).filter(c=>c.value>0).sort((a,b)=>b.value-a.value)
+}

@@ -1,0 +1,247 @@
+import { initialData } from '../src/data/initialData.js'
+import { demoData } from '../src/data/demoData.js'
+import { defaultAvatar, validAvatar } from '../src/data/avatars.js'
+import { makeCard, networks, primaryCard, updateCardStatus } from '../src/data/cards.js'
+import { addMerchant } from '../src/data/merchants.js'
+import { prepareAvatar } from '../src/services/avatarService.js'
+import { financeKey, read, write } from '../src/services/storageService.js'
+import { currentUser, logout, login, register, updateProfile, changePassword } from '../src/services/authService.js'
+import { cachedRates, getRates, endpoint, parseRates, rateBetween } from '../src/services/currencyService.js'
+import { minor, openingBalanceInput, openingBalanceMinor, toMad } from '../src/utils/amounts.js'
+import { periodRange } from '../src/utils/dates.js'
+import { accountBalance, balanceActivity, balanceFits, budgetUsage, filtered, timeSeries, totals } from '../src/utils/calculations.js'
+import { validateBackup, validCard, validTransaction } from '../src/utils/validators.js'
+
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {cacheKeyForTest,readFixture} from './fixtures.js'
+
+const memory=()=>{
+ const values=new Map()
+ return {setItem:(key,value)=>values.set(key,value),getItem:key=>values.get(key)??null,removeItem:key=>values.delete(key)}
+}
+globalThis.localStorage=memory()
+globalThis.sessionStorage=memory()
+
+test('Centimes, précision JPY et entrées invalides',()=>{
+ assert.equal(minor('12,30'),1230)
+ assert.equal(minor('0.01'),1)
+ assert.equal(minor('250','JPY'),250)
+ for(const value of ['-30','0','1,234','1e3','999999999999999999'])assert.ok(Number.isNaN(minor(value)))
+ assert.ok(Number.isNaN(minor('2,5','JPY')))
+})
+test('Calcul des soldes, des économies et des dates',()=>{
+ const data=demoData('test',new Date(2026,11,13))
+ const month=data.transactions.filter(t=>t.date.startsWith('2026-12'))
+ assert.deepEqual(totals(month),{income:750000,expense:353000,balance:397000,saving:52.93333333333333,count:9})
+ assert.equal(totals([{type:'expense',mad:500}]).saving,0)
+ assert.equal(totals([{type:'expense',mad:500}]).balance,-500)
+ assert.deepEqual(periodRange('week','','',new Date(2026,11,13)),['2026-12-07','2026-12-13'])
+ assert.equal(filtered(month,{query:'transport'},data.categories).length,1)
+})
+test('Le solde initial MAD accepte zéro, les décimales et le négatif',()=>{
+ assert.equal(openingBalanceMinor('0'),0)
+ assert.equal(openingBalanceMinor('-0,00'),0)
+ assert.equal(openingBalanceMinor('+24,15'),2415)
+ assert.equal(openingBalanceMinor('-25.50'),-2550)
+ assert.equal(openingBalanceInput(-2550),'-25,50')
+ for(const value of ['', '+', '1,001', '123MAD', '1e3', '90071992547409,92'])assert.ok(Number.isNaN(openingBalanceMinor(value)))
+ assert.equal(openingBalanceMinor(openingBalanceInput(Number.MAX_SAFE_INTEGER)),Number.MAX_SAFE_INTEGER)
+})
+
+test('Le solde initial ajuste le solde total sans modifier les flux, le budget ou l’épargne',()=>{
+ const data=demoData('compte')
+ const before=totals(data.transactions)
+ const updated={...data,openingBalance:-12550}
+ assert.equal(accountBalance(data),before.balance)
+ assert.equal(accountBalance(updated),before.balance-12550)
+ assert.equal(accountBalance(initialData(5000)),5000)
+ assert.deepEqual(totals(updated.transactions),before)
+ assert.deepEqual(budgetUsage(updated),budgetUsage(data))
+ assert.equal(balanceFits(Number.MAX_SAFE_INTEGER,[{mad:1}]),false)
+})
+
+test('L’évolution du solde inclut le solde initial et les mouvements antérieurs à la période',()=>{
+ const transactions=[
+  {date:'2026-01-02',mad:15000,type:'income'},
+  {date:'2026-02-01',mad:4000,type:'expense'},
+  {date:'2026-02-28',mad:2000,type:'income'},
+  {date:'2026-03-01',mad:1000,type:'expense'},
+ ]
+ const data={openingBalance:-2000,transactions}
+ const {items,startingBalance}=balanceActivity(data,['2026-02-01','2026-02-28'])
+ assert.equal(startingBalance,13000)
+ const rows=timeSeries(items,'day',false,startingBalance)
+ assert.deepEqual(rows.map(row=>row.cumulative),[9000,11000])
+ assert.deepEqual(rows.map(row=>row.balance),[-4000,2000])
+ assert.deepEqual(balanceActivity(data,['2026-04-01','2026-04-30']),{items:[],startingBalance:accountBalance(data)})
+})
+
+test('Les sauvegardes version 1 acceptent les comptes existants et préservent le solde initial',()=>{
+ const data=initialData(-12345)
+ const {openingBalance,...legacy}=data
+ assert.equal(validateBackup({version:1,data:legacy},'ancien').openingBalance,0)
+ assert.equal(validateBackup({version:1,data},'compte').openingBalance,openingBalance)
+ for(const value of [null,'100',10.5])assert.throws(()=>validateBackup({version:1,data:{...data,openingBalance:value}},'compte'),/invalide/)
+})
+
+test('Conversions croisées et arrondi en MAD',()=>{
+ const rates={MAD:1,EUR:.1,JPY:16}
+ assert.equal(rateBetween(rates,'EUR','JPY'),160)
+ assert.equal(rateBetween(rates,'EUR','MAD'),10)
+ assert.equal(rateBetween(rates,'GBP','MAD'),null)
+ assert.equal(toMad(155,'JPY',.0625),969)
+})
+test('Validation de transactions et sauvegardes',()=>{
+ const d=demoData('ancien')
+ const [entry]=d.transactions
+ assert.ok(validTransaction(entry,d.categories))
+ assert.ok(!validTransaction({...entry,mad:0},d.categories))
+ assert.ok(!validTransaction({...entry,date:'2026-02-30'},d.categories))
+ assert.ok(!validTransaction({...entry,category:'inconnue'},d.categories))
+ assert.equal(validateBackup({version:1,data:d},'nouveau').transactions[0].userId,'nouveau')
+ assert.throws(()=>validateBackup({version:1,data:{...d,transactions:[entry,entry]}},'nouveau'),/double/)
+ assert.throws(()=>validateBackup({version:1,data:{...d,settings:{}}},'nouveau'),/Paramètres/)
+})
+test('Le stockage gère absence, JSON invalide et quota',()=>{
+ const storage=memory()
+ assert.deepEqual(read('absent',[],storage),[])
+ storage.setItem('incorrect','{')
+ assert.equal(read('incorrect',null,storage),null)
+ write('compte',{amount:123},storage)
+ assert.deepEqual(read('compte',{},storage),{amount:123})
+ assert.throws(()=>write('test',{}, {setItem(){throw new Error('QuotaExceededError')}}),/enregistrer/)
+})
+test('Authentification locale, sessions, profil et séparation des clés',async()=>{
+ const a=await register('Compte Alpha','alpha@example.test','Alpha1234','825,75')
+ const b=await register('Compte Bêta','beta@example.test','Beta1234')
+ assert.notEqual(a.id,b.id)
+ const initial=read('paynovix.data.'+a.id,null)
+ assert.equal(initial.openingBalance,82575)
+ assert.deepEqual(initial.transactions,[])
+ assert.deepEqual(read('paynovix.data.'+b.id,null),null)
+ assert.equal(currentUser().id,b.id)
+ assert.equal(localStorage.getItem('paynovix.session'),null)
+ assert.ok(!localStorage.getItem('paynovix.users').includes('Alpha1234'))
+ await assert.rejects(register('Compte Bis','ALPHA@example.test','Alpha3333'),/déjà/)
+ await assert.rejects(login('alpha@example.test','Faux1234',false),/incorrect/)
+ const session=await login('alpha@example.test','Alpha1234',true)
+ assert.equal(session.id,a.id)
+ assert.equal(read('paynovix.data.'+session.id,null).openingBalance,82575)
+ assert.equal(JSON.parse(localStorage.getItem('paynovix.session')),a.id)
+ updateProfile(a.id,'Profil Alpha','alpha@example.test')
+ assert.equal(currentUser().name,'Profil Alpha')
+ await changePassword(a.id,'Alpha1234','Autre1234')
+ await assert.rejects(login('alpha@example.test','Alpha1234',false),/incorrect/)
+ await login('alpha@example.test','Autre1234',false)
+ logout()
+ assert.equal(currentUser(),null)
+})
+test('Taux : contrôle du schéma, cache et regroupement des requêtes',async context=>{
+ const fixture=readFixture()
+ assert.throws(()=>parseRates({...fixture,rates:{MAD:1}}),/invalides/)
+ const cache=parseRates(fixture)
+ let calls=0
+ context.mock.method(globalThis,'fetch',async (url,options)=>{
+  calls++
+  assert.equal(url,endpoint)
+  assert.equal(options.credentials,'omit')
+  return new Response(JSON.stringify(fixture))
+ })
+ const [first,second]=await Promise.all([getRates(),getRates()])
+ assert.deepEqual(first,cache)
+ assert.deepEqual(second,cache)
+ assert.equal(calls,1)
+ assert.deepEqual(cachedRates(),cache)
+ await assert.rejects(getRates(),/limitée/)
+ localStorage.setItem(cacheKeyForTest,'{')
+ assert.equal(cachedRates(),null)
+})
+test('Un compte neuf démarre sans mouvement, ni budget, ni démo',()=>{
+ const data=initialData()
+ assert.deepEqual(data.transactions,[])
+ assert.deepEqual(data.budgets,[])
+ assert.equal(data.demo,false)
+})
+
+test('Migration version 1 : conserve les transactions historiques et l’apparence',()=>{
+ const original=initialData(27500)
+ const {cards,primaryCardId,merchants,avatar,...legacy}=original
+ assert.ok(cards&&primaryCardId&&merchants&&avatar)
+ legacy.settings={...legacy.settings,card:'royal',hidden:true,color:'#123456'}
+ const sample=demoData('ancienne',new Date(2026,11,15)).transactions.find(t=>t.currency==='EUR')
+ const {cardId,time,merchant,operation,...historical}=sample
+ assert.ok(cardId&&time&&merchant&&operation)
+ legacy.transactions=[historical]
+ const migrated=validateBackup({version:1,data:legacy},'restauration')
+ assert.deepEqual(migrated.transactions,[{...historical,userId:'restauration'}])
+ assert.equal(migrated.openingBalance,27500)
+ assert.equal(migrated.cards[0].theme,'royal')
+ assert.equal(migrated.cards[0].hidden,true)
+ assert.equal(migrated.cards[0].color,'#123456')
+ assert.deepEqual(migrated.avatar,defaultAvatar)
+})
+
+test('Cartes : réseaux, carte principale, archivage et associations persistantes',()=>{
+ const data=demoData('cartes')
+ for(const network of networks)assert.ok(validCard(makeCard('tmp',{network,theme:'pearl',finish:'Mate',digits:'1234'})))
+ assert.equal(validCard(makeCard('invalide',{network:'Non pris en charge'})),false)
+ assert.equal(validCard(makeCard('invalide',{digits:'12345678'})),false)
+ const id=data.cards[1].id
+ const another=updateCardStatus(data,id,'primary')
+ assert.equal(primaryCard(another).id,id)
+ const archived=updateCardStatus(another,id,'archive')
+ assert.notEqual(primaryCard(archived).id,id)
+ assert.ok(archived.transactions.some(t=>t.cardId===id))
+ assert.throws(()=>updateCardStatus(archived,id,'delete'),/associée/)
+ assert.throws(()=>updateCardStatus(archived,id,'primary'),/Restaurez/)
+ const restored=updateCardStatus(archived,id,'restore')
+ assert.equal(restored.cards.find(card=>card.id===id).archived,false)
+ const extra=makeCard('sans-operation')
+ assert.ok(!updateCardStatus({...data,cards:[...data.cards,extra]},extra.id,'delete').cards.some(card=>card.id===extra.id))
+ const reloaded=validateBackup({version:1,data:JSON.parse(JSON.stringify(archived))},'cartes')
+ assert.deepEqual(reloaded.cards,archived.cards)
+ assert.throws(()=>validateBackup({version:1,data:{...archived,cards:archived.cards.filter(card=>card.id!==id)}},'cartes'),/associations/)
+})
+
+test('Transactions enrichies : catégories, directions, recherche et calculs restent cohérents',()=>{
+ const data=demoData('operations')
+ const sent=data.transactions.find(t=>t.operation==='sent')
+ const received=data.transactions.find(t=>t.operation==='received')
+ assert.ok(sent.beneficiary&&received.sender)
+ assert.equal(sent.type,'expense')
+ assert.equal(received.type,'income')
+ assert.equal(validTransaction({...sent,operation:'received'},data.categories),false)
+ assert.equal(validTransaction({...received,time:'27:12'},data.categories),false)
+ assert.equal(validTransaction({...sent,cardId:data.primaryCardId},data.categories),false)
+ assert.ok(filtered(data.transactions,{query:'  RIAD DEMO  '}).length)
+ assert.ok(filtered(data.transactions,{cardId:data.primaryCardId,query:'Marjane'},data.categories,data.cards).every(t=>t.cardId===data.primaryCardId&&t.merchant==='Marjane'))
+ const list=addMerchant([], '  Café Maison  ')
+ assert.deepEqual(addMerchant(list,'CAFE MAISON'),['Café Maison'])
+ assert.deepEqual(addMerchant(list,'MARJANE'),list)
+ const plain=data.transactions.map(({cardId:_cardId,operation:_operation,merchant:_merchant,beneficiary:_beneficiary,sender:_sender,...t})=>t)
+ assert.deepEqual(totals(data.transactions),totals(plain))
+ assert.deepEqual(budgetUsage(data),budgetUsage({...data,transactions:plain}))
+ const audited=validateBackup({version:1,data},'operations')
+ assert.equal(accountBalance(audited),accountBalance(data))
+ assert.ok(audited.transactions.some(t=>t.currency==='EUR'&&t.rateSource==='manual'))
+})
+
+test('Avatars : formats, limites et isolation par compte',async()=>{
+ const photo='data:image/webp;base64,UklGRg=='
+ const avatar={kind:'bot',color:'teal',photo}
+ assert.ok(validAvatar(avatar))
+ assert.equal(validAvatar({...avatar,photo:'data:image/svg+xml;base64,PHN2Zz4='}),false)
+ assert.equal(validAvatar({...avatar,photo:'data:image/png;base64,'+'A'.repeat(141000)}),false)
+ assert.equal(validAvatar({...avatar,color:'magenta'}),false)
+ await assert.rejects(prepareAvatar(new Blob(['<svg/>'],{type:'image/svg+xml'})),/5 Mo/)
+ await assert.rejects(prepareAvatar(new Blob(['<svg/>'],{type:'image/png'})),/format/)
+ await assert.rejects(prepareAvatar(new Blob([new Uint8Array(5_000_001)],{type:'image/jpeg'})),/5 Mo/)
+ const a=financeKey('avatar-a')
+ const b=financeKey('avatar-b')
+ write(a,{...initialData(),avatar})
+ write(b,initialData())
+ assert.deepEqual(validateBackup({version:1,data:read(a)},'avatar-a').avatar,avatar)
+ assert.deepEqual(read(b).avatar,defaultAvatar)
+})
+

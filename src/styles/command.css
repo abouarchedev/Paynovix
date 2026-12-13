@@ -1,0 +1,17 @@
+.command-dialog {width:min(590px,calc(100vw - 24px))}
+.command-dialog .dialog-body {padding:16px}
+.command-dialog header {margin-bottom:11px;padding-bottom:8px}
+.command-dialog h2 {font-size:17px}
+.command-input {display:flex;align-items:center;gap:9px;padding:0 10px;background:var(--soft);border:1px solid var(--border);border-radius:var(--control-radius)}
+.command-input:focus-within {border-color:var(--focus)}
+.command-input svg {color:var(--link);flex:none}
+.command-input input {width:100%;border:0;background:none;padding:10px 0;outline:none}
+.command-results {list-style:none;padding:0 3px 0 0;margin:8px 0 0;display:grid;gap:2px;max-height:min(39dvh,300px);overflow:auto}
+.command-results li {display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:9px;padding:5px 7px;border-radius:8px;cursor:pointer}
+.command-results li[aria-selected=true] {background:var(--selected);color:var(--link)}
+.command-icon {display:grid;place-items:center;width:30px;height:30px;border-radius:7px;background:var(--soft);color:var(--link)}
+.command-name {font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.command-results small,.command-empty,.command-footer small {color:var(--muted);font-size:11px}
+.command-empty {padding:12px 8px}
+.command-footer {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding-top:9px;margin-top:7px;border-top:1px solid var(--border)}
+.command-footer button {border:0;background:none;padding:4px 0;white-space:normal;text-align:left}

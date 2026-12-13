@@ -1,0 +1,35 @@
+import { useState } from 'react'
+import { Download } from 'lucide-react'
+import { useFinance } from '../context/FinanceContext.jsx'
+import { filtered, totals, spendingGroups } from '../utils/calculations.js'
+import { exportCsv } from '../utils/export.js'
+import { periodRange } from '../utils/dates.js'
+import { number } from '../utils/amounts.js'
+import { PageTitle } from '../components/common/PageTitle.jsx'
+import { TransactionFilters } from '../components/transactions/TransactionFilters.jsx'
+import { FlowChart } from '../components/charts/FlowChart.jsx'
+import { Donut } from '../components/charts/Donut.jsx'
+import { Empty } from '../components/common/Empty.jsx'
+import { CategoryIcon } from '../components/common/CategoryIcon.jsx'
+import { payments } from '../data/catalogs.js'
+
+export default function Reports(){
+ const {data,balance,format}=useFinance()
+ const [filters,setFilters]=useState({period:'year'})
+ const balanceRange=periodRange(filters.period,filters.start,filters.end)
+ const rows=filtered(data.transactions,filters,data.categories)
+ const summary=totals(rows)
+ const groups=spendingGroups(rows,data.categories)
+ const bucket=['week','custom'].includes(filters.period)?'day':'month'
+ return <>
+  <PageTitle title="Rapports" text="Analysez vos mouvements et l’évolution de votre épargne." actions={<button className="button primary" disabled={!rows.length} onClick={()=>exportCsv(rows,data.categories)}><Download size={17}/> Exporter le CSV</button>}/>
+  <section className="panel table-panel report-filters"><TransactionFilters filters={filters} categories={data.categories} onChange={setFilters}/></section>
+  <section className="panel month-summary report-summary"><div className="panel-title"><h2>Résumé financier</h2></div><dl><div><dt>Revenus</dt><dd>{format(summary.income)}</dd></div><div><dt>Dépenses</dt><dd>{format(summary.expense)}</dd></div><div><dt>Solde total du compte</dt><dd>{format(balance)}</dd></div><div><dt>Flux net filtré</dt><dd>{format(summary.balance)}</dd></div><div><dt>Taux d’épargne</dt><dd>{number(summary.saving,1)} %</dd></div></dl></section>
+  <div className="settings-grid report-grid">
+   {[['bars','Tendances des revenus et dépenses'],['balance','Évolution du solde'],['saving','Évolution de l’épargne']].map(([kind,title])=><section className="panel chart-panel" key={kind}><div className="panel-title"><div><h2>{title}</h2>{kind==='balance'&&<p>Solde du compte sur la période, toutes catégories et tous types.</p>}</div></div><FlowChart items={rows} kind={kind} bucket={bucket} balanceRange={balanceRange}/></section>)}
+   <section className="panel compact-panel"><div className="panel-title"><h2>Dépenses par catégorie</h2></div><Donut items={rows} categories={data.categories}/></section>
+   <section className="panel compact-panel"><div className="panel-title"><h2>Catégories les plus coûteuses</h2></div>{groups.length?groups.slice(0,5).map(c=><div className="rate-row" key={c.id}><span className="inline"><CategoryIcon category={c}/>{c.name}</span><strong>{format(c.value)}</strong></div>):<Empty title="Aucune dépense sur cette période"/>}</section>
+   <section className="panel compact-panel"><div className="panel-title"><h2>Répartition par mode de paiement</h2></div>{payments.map(p=>{const stats=totals(rows.filter(t=>t.payment===p));return <div className="rate-row" key={p}><span>{p} <small className="muted">· {stats.count}</small></span><strong>{format(stats.income+stats.expense)}</strong></div>})}</section>
+  </div>
+ </>
+}
