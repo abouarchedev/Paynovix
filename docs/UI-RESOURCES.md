@@ -165,6 +165,14 @@ Les panneaux et contrôles sont réimplémentés en JSX et CSS. La phase réutil
 
 La migration est effectuée à la lecture de l’ancienne sauvegarde. Les anciens paramètres de carte produisent une carte principale sans modifier les transactions. Lors d’un archivage, les associations restent disponibles dans l’historique. Les exports conservent le format JSON version 1 et le CSV ajoute les nouvelles colonnes après les colonnes existantes. La démonstration utilise un taux manuel illustratif explicitement signalé pour un exemple en EUR.
 
+### Audit et planification
+
+La disposition de l’alerte de récupération et du calendrier reprend les repères de [Tabler Alert](https://docs.tabler.io/ui/components/alert), des [alertes React Bootstrap](https://react-bootstrap.github.io/docs/components/alerts/) et des [tables CoreUI](https://coreui.io/react/docs/components/table/). Les éditions gratuites référencées sont sous licence MIT. Les composants sont réimplémentés avec les éléments HTML natifs et les styles Paynovix.
+
+[Lucide](https://lucide.dev/license) fournit les pictogrammes de calendrier, de compte et d’objectif sous la licence du paquet déjà installé. Uiverse, React Bits, Mobbin et Dribbble ont servi de références visuelles. Figma Community est resté inaccessible pendant la vérification. Aucun composant externe, logo ou script de galerie n’a été copié et aucune dépendance n’a été ajoutée.
+
+[Planification en clair](audit-planification.jpg) · [Budgets sur mobile en sombre](audit-budget-mobile.jpg) · [Résultats de l’audit](AUDIT.md)
+
 La photo est recadrée au centre en 256 × 256 côté navigateur. Le formulaire propose un aperçu, un retrait et des alternatives sans photo. Son apparence et les cartes sont définies dans `src/styles/identity.css`. Les nouvelles fonctions restent limitées au compte local.
 
 

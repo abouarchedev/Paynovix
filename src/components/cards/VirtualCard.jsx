@@ -1,6 +1,6 @@
 import { Eye, EyeOff, Nfc } from 'lucide-react'
-import { useAuth } from '../../context/AuthContext.jsx'
-import { useFinance } from '../../context/FinanceContext.jsx'
+import { useAuth } from '../../hooks/useAuth.js'
+import { useFinance } from '../../hooks/useFinance.js'
 import { primaryCard } from '../../data/cards.js'
 import { Brand } from '../common/Brand.jsx'
 

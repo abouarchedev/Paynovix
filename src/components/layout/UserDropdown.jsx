@@ -1,7 +1,7 @@
 import { ChevronDown, LogOut, Settings2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Dropdown } from '../common/Dropdown.jsx'
-import { useFinance } from '../../context/FinanceContext.jsx'
+import { useFinance } from '../../hooks/useFinance.js'
 import { UserAvatar } from '../common/UserAvatar.jsx'
 
 export function UserDropdown({ user, signOut, placement='topbar', onNavigate, tooltipEvents, onOpen }) {

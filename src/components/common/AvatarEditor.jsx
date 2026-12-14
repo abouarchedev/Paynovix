@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ImagePlus } from 'lucide-react'
 import { avatarChoices, avatarColors } from '../../data/avatars.js'
 import { prepareAvatar, photoTypes } from '../../services/avatarService.js'
-import { useFinance } from '../../context/FinanceContext.jsx'
+import { useFinance } from '../../hooks/useFinance.js'
 import { Field } from './Field.jsx'
 import { UserAvatar } from './UserAvatar.jsx'
 

@@ -7,7 +7,20 @@ const usersKey='paynovix.users'
 const sessionKey='paynovix.session'
 const demoKey='paynovix.demo'
 const demoName='Monsieur'
-const users=()=>{const records=read(usersKey,[]);return Array.isArray(records)?records:[]}
+function users(){
+ try{
+  const raw=localStorage.getItem(usersKey)
+  if(raw===null)return []
+  const records=JSON.parse(raw)
+  if(!Array.isArray(records)||!records.every(u=>u&&typeof u.id==='string'&&typeof u.name==='string'&&typeof u.email==='string'&&/^[a-f0-9]{32}$/i.test(u.salt)&&/^[a-f0-9]{64}$/i.test(u.hash))||new Set(records.map(u=>u.id)).size!==records.length)throw new Error()
+  return records
+ }catch{
+  throw new Error('Le registre local des comptes est illisible ou inaccessible. Il a été conservé.')
+ }
+}
+export function readUserRegistryRaw(){
+ return localStorage.getItem(usersKey)
+}
 const normalize=email=>email.trim().toLowerCase()
 const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')
 const profile=({id,name,email})=>({id,name,email})

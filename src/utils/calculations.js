@@ -27,9 +27,10 @@ export function balanceActivity(data,[start,end]){
  return {startingBalance,items}
 }
 
-export function budgetUsage(d){
- const month=filtered(d.transactions,{period:'month',type:'expense'})
- return d.budgets.map(b=>{
+export function budgetUsage(d,selectedMonth=day().slice(0,7)){
+ const month=d.transactions.filter(t=>t.type==='expense'&&t.date.startsWith(selectedMonth+'-'))
+ const overrides=new Set(d.budgets.filter(b=>b.month===selectedMonth).map(b=>b.category))
+ return d.budgets.filter(b=>b.month===selectedMonth||(!b.month&&!overrides.has(b.category))).map(b=>{
   const spent=totals(month.filter(t=>!b.category||t.category===b.category)).expense
   return {...b,spent,percent:100*spent/b.amount,name:d.categories.find(c=>c.id===b.category)?.name||'Budget global'}
  })

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ArrowDownUp, RefreshCw } from 'lucide-react'
+import { useFinance } from '../hooks/useFinance.js'
 import { useExchangeRates } from '../hooks/useExchangeRates.js'
 import { rateBetween } from '../services/currencyService.js'
 import { positive, money, number } from '../utils/amounts.js'
@@ -10,6 +11,7 @@ import { currencyFlags } from '../data/catalogs.js'
 import { RateList } from '../components/dashboard/RateList.jsx'
 
 export default function Converter(){
+ const {data}=useFinance()
  const {rates,refresh,loading}=useExchangeRates()
  const [from,setFrom]=useState('EUR')
  const [to,setTo]=useState('MAD')
@@ -29,7 +31,7 @@ export default function Converter(){
     <Field label="Montant"><input className="converting-amount" inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)}/></Field>
     <div className="currency-pair"><Field label="De"><span className="currency-select"><span aria-hidden="true">{currencyFlags[from]}</span><select value={from} onChange={e=>{setFrom(e.target.value);setManual('')}}><CurrencyOptions/></select></span></Field><button className="icon-button swap" aria-label="Inverser les devises" onClick={invert}><ArrowDownUp size={19}/></button><Field label="Vers"><span className="currency-select"><span aria-hidden="true">{currencyFlags[to]}</span><select value={to} onChange={e=>{setTo(e.target.value);setManual('')}}><CurrencyOptions/></select></span></Field></div>
     {!baseRate&&<Field label={'Taux manuel · '+to+' pour 1 '+from}><input inputMode="decimal" value={manual} onChange={e=>setManual(e.target.value)} placeholder="Saisir le taux"/></Field>}
-    <div className="conversion-result" aria-live="polite"><span>Montant converti</span><strong>{result}</strong><small>{rate?'1 '+from+' = '+number(rate,8)+' '+to+(baseRate?'':' · taux manuel'):'Taux indisponible. Saisissez un taux manuel pour continuer.'}</small></div>
+    <div className="conversion-result" aria-live="polite"><span>Montant converti</span><strong>{data.settings.hideAmounts?'••••••':result}</strong><small>{rate?'1 '+from+' = '+number(rate,8)+' '+to+(baseRate?'':' · taux manuel'):'Taux indisponible. Saisissez un taux manuel pour continuer.'}</small></div>
    </section>
    </div>
    <div className="col-12 col-lg-5"><section className="panel compact-panel"><div className="panel-title"><h2>Taux par rapport au MAD</h2></div><RateList all/></section></div>

@@ -3,11 +3,12 @@ import { number } from '../../utils/amounts.js'
 import { spendingGroups } from '../../utils/calculations.js'
 import { ChartEmpty } from './ChartEmpty.jsx'
 import { useReducedMotion } from '../../hooks/useReducedMotion.js'
-import { useFinance } from '../../context/FinanceContext.jsx'
+import { useFinance } from '../../hooks/useFinance.js'
 
 export function Donut({items,categories}){
- const {format}=useFinance()
+ const {data,format}=useFinance()
  const animate=!useReducedMotion()
+ if(data.settings.hideAmounts)return <ChartEmpty text="Montants masqués"/>
  const groups=spendingGroups(items,categories)
  const total=groups.reduce((sum,c)=>sum+c.value,0)
  if(!groups.length)return <ChartEmpty/>

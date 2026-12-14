@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, createContext, useCallback } from 'react'
-import { useAuth } from './AuthContext.jsx'
+import { useAuth } from '../hooks/useAuth.js'
 import { baseRates, cachedRates, getRates } from '../services/currencyService.js'
 
 export const CurrencyContext=createContext(null)

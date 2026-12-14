@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
-import { useAuth } from '../../context/AuthContext.jsx'
-import { useFinance } from '../../context/FinanceContext.jsx'
+import { useAuth } from '../../hooks/useAuth.js'
+import { useFinance } from '../../hooks/useFinance.js'
 import { useExchangeRates } from '../../hooks/useExchangeRates.js'
 import { day } from '../../utils/dates.js'
 import { addMerchant, merchants, operations, partyLabels } from '../../data/merchants.js'
@@ -66,6 +66,7 @@ export function TransactionEditor({item,onClose}){
    <Field label="Devise"><select value={draft.currency} onChange={e=>set({currency:e.target.value,manual:''})}><CurrencyOptions/></select></Field>
    {draft.currency!=='MAD'&&<div className="wide fx-field"><Field label={requireManual?'Taux manuel requis · MAD pour 1 '+draft.currency:'Taux manuel facultatif · MAD pour 1 '+draft.currency} wide><input inputMode="decimal" required={requireManual} value={draft.manual} onChange={e=>set({manual:e.target.value})} placeholder={preserved?String(item.rate):liveRate?number(liveRate,6):'Saisir le taux'}/></Field><small>{requireManual?(historical?'Un taux historique doit être saisi manuellement.':'Aucun taux disponible pour cette devise.'):preserved?'Le taux d’origine sera conservé si ce champ reste vide.':stale?'Le dernier taux connu peut être obsolète.':'Le taux indicatif affiché sera enregistré avec la transaction.'}</small></div>}
    <Field label="Date"><input required type="date" value={draft.date} onChange={e=>set({date:e.target.value})}/></Field>
+   <Field label="Compte financier"><select value={draft.accountId||'principal'} onChange={e=>set({accountId:e.target.value})}>{data.accounts.map(account=><option key={account.id} value={account.id}>{account.name}</option>)}</select></Field>
    <Field label="Mode de paiement"><select value={draft.payment} onChange={e=>set({payment:e.target.value,cardId:''})}>{payments.map(p=><option key={p}>{p}</option>)}</select></Field>
    {draft.payment===payments[1]&&<Field label="Carte associée (facultative)"><select value={draft.cardId||''} onChange={e=>set({cardId:e.target.value})}><option value="">Aucune carte</option>{data.cards.filter(card=>!card.archived||card.id===item?.cardId).map(card=><option key={card.id} value={card.id}>{card.name} · {card.digits}{card.archived?' (archivée)':''}</option>)}</select></Field>}
    {party&&<Field label={(draft.operation==='withdrawal'?'Distributeur ou établissement':draft.operation==='subscription'?'Service':partyLabels[party])+' (facultatif)'}><input maxLength={100} value={draft[party]||''} list={party==='merchant'?merchantList:undefined} onChange={e=>set({[party]:e.target.value})}/></Field>}

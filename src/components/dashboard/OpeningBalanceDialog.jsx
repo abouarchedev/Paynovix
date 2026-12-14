@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { useFinance } from '../../context/FinanceContext.jsx'
+import { useFinance } from '../../hooks/useFinance.js'
 import { openingBalanceInput, openingBalanceMinor } from '../../utils/amounts.js'
 import { balanceFits } from '../../utils/calculations.js'
 import { EditorActions } from '../common/Field.jsx'

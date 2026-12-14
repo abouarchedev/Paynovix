@@ -3,12 +3,13 @@ import { useReducedMotion } from '../../hooks/useReducedMotion.js'
 import { FinanceTooltip } from './FinanceTooltip.jsx'
 import { balanceActivity, timeSeries } from '../../utils/calculations.js'
 import { ChartEmpty } from './ChartEmpty.jsx'
-import { useFinance } from '../../context/FinanceContext.jsx'
+import { useFinance } from '../../hooks/useFinance.js'
 
 const tick={fill:'var(--muted)',fontSize:11}
 export function FlowChart({items,bucket='month',fill=false,kind='bars',balanceRange=['','']}){
  const {data,format,currency}=useFinance()
  const animate=!useReducedMotion()
+ if(data.settings.hideAmounts)return <ChartEmpty text="Montants masqués"/>
  const activity=kind==='balance'?balanceActivity(data,balanceRange):{items,startingBalance:0}
  if(!activity.items.length&&kind!=='balance')return <ChartEmpty/>
  if(!activity.items.length&&kind==='balance')return <ChartEmpty text={'Solde sur cette période : '+format(activity.startingBalance)}/>

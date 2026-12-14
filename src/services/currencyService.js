@@ -15,7 +15,12 @@ export function parseRates(body){
 }
 export function cachedRates(){
  const d=read(cacheKey,null)
- return d&&positive(d.updated)&&d.expires>d.updated&&d.rates?.MAD===1&&Object.keys(currencies).every(c=>positive(d.rates[c]))?d:null
+ return d&&positive(d.updated)&&positive(d.expires)&&d.expires>d.updated&&d.rates?.MAD===1&&Object.keys(currencies).every(c=>positive(d.rates[c]))?d:null
+}
+export function retryDelay(value,now=Date.now()){
+ const numeric=value!==null&&String(value).trim()!==''?Number(value):NaN
+ const ms=Number.isFinite(numeric)?numeric*1000:Date.parse(value)-now
+ return Number.isFinite(ms)&&ms>0?Math.min(ms,86_400_000):1_200_000
 }
 export async function getRates(){
  if(active)return active
@@ -26,7 +31,7 @@ export async function getRates(){
   try{response=await fetch(endpoint,{signal:AbortSignal.timeout(8000),credentials:'omit',referrerPolicy:'no-referrer'})}
   catch(error){throw new Error(error.name==='TimeoutError'?'Le fournisseur met trop de temps à répondre.':'Impossible de joindre le fournisseur de taux.')}
   if(response.status===429){
-   nextAllowed=Date.now()+(Number(response.headers.get('Retry-After'))||1200)*1000
+   nextAllowed=Date.now()+retryDelay(response.headers.get('Retry-After'))
    throw new Error('Le fournisseur a limité les requêtes. Réessayez plus tard.')
   }
   if(!response.ok)throw new Error('Le fournisseur est momentanément indisponible.')
@@ -39,4 +44,9 @@ export async function getRates(){
  try{return await active}finally{active=null}
 }
 
-export const rateBetween=(rates,from,to)=>from===to?1:positive(rates?.[from])&&positive(rates?.[to])?rates[to]/rates[from]:null
+export function rateBetween(rates,from,to){
+ if(from===to)return 1
+ if(!positive(rates?.[from])||!positive(rates?.[to]))return null
+ const rate=rates[to]/rates[from]
+ return positive(rate)?rate:null
+}

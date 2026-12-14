@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
-import { useFinance } from '../../context/FinanceContext.jsx'
+import { useFinance } from '../../hooks/useFinance.js'
 import { operations, partyLabels, partyName } from '../../data/merchants.js'
 import { typeLabel } from '../../data/catalogs.js'
 import { money, number, scale } from '../../utils/amounts.js'
@@ -18,8 +18,8 @@ export function TransactionDetails({id,onClose}){
  const details=[
   ['Nature',operation?.label],['Type',typeLabel(t.type)],['Catégorie',data.categories.find(c=>c.id===t.category)?.name],
   [partyLabels[t.sender?'sender':t.beneficiary?'beneficiary':t.merchant?'merchant':operation?.party]||'Contrepartie',partyName(t)],['Date',dateLabel(t.date)],['Heure',t.time],['Paiement',t.payment],
-  ['Carte',card&&card.name+' · '+card.digits+(card.archived?' (archivée)':'')],['Référence',t.reference],
-  ['Montant d’origine',money(t.amount/scale(t.currency),t.currency)],['Montant de référence',money(t.mad/100)],
+  ['Compte',data.accounts.find(a=>a.id===(t.accountId||'principal'))?.name],['Carte',card&&card.name+' · '+card.digits+(card.archived?' (archivée)':'')],['Référence',t.reference],
+  ['Montant d’origine',data.settings.hideAmounts?'••••••':money(t.amount/scale(t.currency),t.currency)],['Montant de référence',data.settings.hideAmounts?'••••••':money(t.mad/100)],
   ['Taux historique',t.currency!=='MAD'?'1 '+t.currency+' = '+number(t.rate,6)+' MAD · '+dateLabel(t.rateDate)+' · '+(t.rateSource==='api'?'API':'Manuel'):null],
   ['Description',t.description],
  ]

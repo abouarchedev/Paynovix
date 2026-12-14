@@ -7,7 +7,7 @@
 Prérequis : Node.js 22.12 ou version ultérieure et npm.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -15,12 +15,17 @@ Ouvrir l’adresse locale affichée par Vite, généralement http://localhost:51
 
 ```bash
 npm run lint
-npm test
+npm run test
 npm run build
+npm audit
 npm run preview
 ```
 
-Le déploiement statique doit rediriger les URL de l’application vers `index.html`. Web Crypto requiert HTTPS ou une adresse locale approuvée par le navigateur.
+## Déploiement statique
+
+Le fichier `vercel.json` prépare le préréglage Vite, le build et la réécriture des routes vers `index.html`. Dans Vercel, utiliser la racine du dépôt et Node.js 22. Le répertoire de sortie est `dist`. Aucun secret ni variable d’environnement n’est nécessaire. Web Crypto requiert HTTPS ou un hôte local approuvé par le navigateur. [Documentation Vite sur Vercel](https://vercel.com/docs/frameworks/frontend/vite)
+
+Le workflow GitHub Actions exécute `npm ci`, le lint, les tests et le build sur les demandes de fusion et les modifications de `main`.
 
 ## Fonctionnalités
 
@@ -34,12 +39,18 @@ Le déploiement statique doit rediriger les URL de l’application vers `index.h
 - Catégories personnalisables avec protection des catégories utilisées, budgets récurrents mensuels et alertes.
 - Saisie multidevise, convertisseur indépendant, rapports, sauvegarde et import JSON.
 - Données fictives facultatives et réinitialisation confirmée dans les paramètres.
+- Objectifs d’épargne, abonnements mensuels, calendrier financier et comptes locaux avec transferts internes.
+- Budgets propres à un mois ou récurrents et bilan mensuel comparatif.
+- Import CSV Paynovix avec aperçu, validation et détection des doublons. Sélection de transactions pour l’export.
+- Masquage des montants, historique de notifications et personnalisation du tableau de bord.
 
 ## Aperçu
 
 Depuis la page de connexion, cliquez sur **Explorer la démonstration**. Le tableau de bord vous accueille avec **« Bonjour, Monsieur ! »** et affiche des transactions, des budgets et des cartes fictives.
 
-[Ressources et vérifications de la refonte](docs/UI-RESOURCES.md)
+![Planification Paynovix avec des données fictives](docs/audit-planification.jpg)
+
+[Budgets sur mobile en mode sombre](docs/audit-budget-mobile.jpg) · [Rapport d’audit](docs/AUDIT.md) · [Ressources UI](docs/UI-RESOURCES.md)
 
 ## Stack et architecture
 
@@ -74,9 +85,17 @@ Les sauvegardes restent en version 1. À la lecture, les anciennes données hér
 
 L’authentification est conçue pour un projet pédagogique. PBKDF2-SHA-256 avec un sel aléatoire protège les mots de passe contre leur lecture directe, mais le navigateur reste sous le contrôle de la personne qui y accède. Les sessions et données sont modifiables depuis les outils du navigateur. Cette architecture ne convient pas à une utilisation en production et n’assure ni chiffrement des données financières ni synchronisation entre appareils. La carte virtuelle est fictive.
 
-## Évolutions possibles
+## Récupération et limites
 
-Ajouter des plafonds propres à chaque mois, l’import de relevés CSV et une couverture de bout en bout dans plusieurs navigateurs.
+Une donnée financière illisible ouvre un écran de récupération. Le texte brut peut être téléchargé, puis une sauvegarde JSON version 1 validée peut être restaurée. La restauration archive le texte d’origine localement. Si le stockage manque de place, la restauration s’arrête et l’ancienne valeur reste en place. Les registres bruts de comptes contiennent des empreintes de mots de passe. Conservez leur export en privé.
+
+Les anciennes données conservent leur solde et leurs transactions dans le compte principal. Les comptes supplémentaires commencent à zéro. Un transfert interne modifie deux soldes locaux et ne crée aucun flux global. En mode masqué, les exports et les formulaires explicitement ouverts conservent les valeurs nécessaires.
+
+## Roadmap
+
+- Étendre l’import à d’autres formats de CSV via la correspondance des colonnes.
+- Ajouter une suite de navigation reproductible dans plusieurs navigateurs et sur appareil physique.
+- Vérifier les liens profonds et les en-têtes de sécurité sur un déploiement HTTPS autorisé.
 
 ## Auteurs
 

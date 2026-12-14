@@ -1,10 +1,11 @@
-import { ArrowLeftRight, ChartNoAxesCombined, CreditCard, Repeat2, LayoutDashboard, Settings2, Tags, Wallet } from 'lucide-react'
+import { ArrowLeftRight, CalendarDays, ChartNoAxesCombined, CreditCard, Repeat2, LayoutDashboard, Settings2, Tags, Wallet } from 'lucide-react'
 
 export const navigationGroups = [
  { label:'Espace financier', items:[
   { path:'/', label:'Tableau de bord', icon:LayoutDashboard, keywords:'accueil vue ensemble solde' },
   { path:'/transactions', label:'Transactions', icon:ArrowLeftRight, keywords:'mouvements dépenses revenus historique' },
   { path:'/budgets', label:'Budgets', icon:Wallet, keywords:'plafond enveloppes' },
+  { path:'/planification', label:'Planification', icon:CalendarDays, keywords:'comptes objectifs transferts calendrier abonnements' },
   { path:'/rapports', label:'Rapports', icon:ChartNoAxesCombined, keywords:'statistiques graphiques analyse' },
  ]},
  { label:'Outils', items:[

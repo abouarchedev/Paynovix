@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { Plus } from 'lucide-react'
-import { useFinance } from '../context/FinanceContext.jsx'
+import { useFinance } from '../hooks/useFinance.js'
 import { colors, icons, typeLabel } from '../data/catalogs.js'
 import { PageTitle } from '../components/common/PageTitle.jsx'
 import { Empty } from '../components/common/Empty.jsx'
@@ -21,7 +21,7 @@ export default function Categories(){
  const [error,setError]=useState('')
  const close=()=>setEditor(null)
  const open=c=>{setError('');setEditor(c)}
- const used=id=>data.transactions.some(t=>t.category===id)||data.budgets.some(b=>b.category===id)
+ const used=id=>data.transactions.some(t=>t.category===id)||data.budgets.some(b=>b.category===id)||data.subscriptions.some(s=>s.category===id)
  function submit(e){
   e.preventDefault()
   const fields=new FormData(e.currentTarget)
@@ -32,7 +32,7 @@ export default function Categories(){
   if(save(d=>({...d,categories:editor.id?d.categories.map(c=>c.id===editor.id?entry:c):[...d.categories,entry]}),editor.id?'Catégorie modifiée.':'Catégorie ajoutée.')){setTab(type);close()}
  }
  function remove(c){
-  if(used(c.id)){toast.error('Réaffectez les transactions et les budgets associés avant de supprimer cette catégorie.');return}
+  if(used(c.id)){toast.error('Réaffectez les transactions, budgets et abonnements associés avant de supprimer cette catégorie.');return}
   setDeleting(c)
  }
  return <>

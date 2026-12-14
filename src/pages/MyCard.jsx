@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Archive, CreditCard, Pencil, Plus, Star, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useFinance } from '../context/FinanceContext.jsx'
+import { useFinance } from '../hooks/useFinance.js'
 import { PageTitle } from '../components/common/PageTitle.jsx'
 import { Confirm } from '../components/common/Modal.jsx'
 import { VirtualCard } from '../components/cards/VirtualCard.jsx'

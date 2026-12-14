@@ -1,15 +1,17 @@
-import { useId, useState } from 'react'
+import { useId } from 'react'
 import { Bell } from 'lucide-react'
 import { Dropdown } from '../common/Dropdown.jsx'
 import { Empty } from '../common/Empty.jsx'
 import { IconButton } from '../common/IconButton.jsx'
+import { useFinance } from '../../hooks/useFinance.js'
 import { dateLabel } from '../../utils/dates.js'
 
 export function NotificationDropdown({notices}){
  const unreadId=useId()
- const [seen,setSeen]=useState('')
+ const {data,settingsChange}=useFinance()
+ const seen=data.settings.lastNoticeId
  const unread=notices.length>0&&notices[0].id!==seen
- return <Dropdown panelClass="notifications" onOpen={()=>setSeen(notices[0]?.id)} trigger={props=>
+ return <Dropdown panelClass="notifications" onOpen={()=>{if(unread)settingsChange({lastNoticeId:notices[0].id})}} trigger={props=>
   <span className="notification-trigger">
    <IconButton icon={Bell} label="Notifications" className="notification-button" aria-describedby={unread?unreadId:undefined} {...props}/>
    {unread&&<span className="notification-dot"><span id={unreadId} className="visually-hidden">Nouvelles notifications</span></span>}

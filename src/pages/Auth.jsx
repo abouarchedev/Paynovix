@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { ArrowRight, CircleAlert, Eye, EyeOff, LockKeyhole, Mail, MoonStar, Nfc, Sun } from 'lucide-react'
-import { useAuth } from '../context/AuthContext.jsx'
-import { login, openDemo, register } from '../services/authService.js'
+import { useAuth } from '../hooks/useAuth.js'
+import { login, openDemo, readUserRegistryRaw, register } from '../services/authService.js'
 import { Brand } from '../components/common/Brand.jsx'
 import { Checkbox } from '../components/common/Checkbox.jsx'
 import { IconButton } from '../components/common/IconButton.jsx'
 import { OpeningBalanceField } from '../components/common/OpeningBalanceField.jsx'
+import { download } from '../utils/export.js'
 import { Field } from '../components/common/Field.jsx'
 
 export default function AuthPage({signup=false}){
- const {user,setUser}=useAuth()
+ const {user,setUser,registryError}=useAuth()
  const {state}=useLocation()
  const [tone,setTone]=useState(()=>state?.authTone??(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))
  const [visible,setVisible]=useState(false)
@@ -38,6 +39,7 @@ export default function AuthPage({signup=false}){
     <h1>{signup?'Créer un compte':'Bienvenue sur Paynovix'}</h1>
     <p>{signup?'Commencez à suivre vos finances personnelles.':'Retrouvez vos dépenses, vos revenus et vos budgets.'}</p>
     </header>
+    {registryError&&<div className="auth-registry-error"><p role="alert" className="form-error">{registryError}</p><button className="button secondary" onClick={()=>{try{const raw=readUserRegistryRaw();if(raw!==null)download('paynovix-registre-local.txt',raw,'text/plain');else setError('Aucun registre local disponible.')}catch{setError('Le navigateur empêche le téléchargement du registre.')}}}>Télécharger le registre brut</button><p className="muted">Ce fichier contient les empreintes des mots de passe. Conservez-le en privé.</p></div>}
     <form onSubmit={submit} aria-busy={busy}>
      {signup&&<Field label="Nom complet"><input name="name" required minLength={2} maxLength={70} autoComplete="name" placeholder="Votre nom complet"/></Field>}
      <Field label="Adresse e-mail"><span className="auth-input"><Mail size={17} strokeWidth={1.75} aria-hidden="true"/><input name="email" type="email" maxLength={254} autoComplete="email" required placeholder="vous@exemple.ma"/></span></Field>

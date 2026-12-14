@@ -4,6 +4,7 @@ import { operations } from '../data/merchants.js'
 import { currencies, payments, themes, icons } from '../data/catalogs.js'
 import { positive, integer, toMad } from './amounts.js'
 import { balanceFits } from './calculations.js'
+import { validatePlanning, validMonth } from './planning.js'
 import { validDay } from './dates.js'
 
 const label=(s,len)=>typeof s==='string'&&s.trim().length>0&&s.length<=len
@@ -24,8 +25,8 @@ export const validColor=s=>typeof s==='string'&&/^#[0-9a-f]{6}$/i.test(s)
 export function validateBackup(file,userId){
  const d=file?.data
  const unique=(xs,key)=>Array.isArray(xs)&&xs.every(x=>x&&typeof x==='object')&&new Set(xs.map(x=>x[key])).size===xs.length
- if(file?.version!==1||!d||!unique(d.categories,'id')||!unique(d.transactions,'id')||!unique(d.budgets,'id')||!unique(d.budgets,'category'))throw new Error('Structure invalide ou identifiants en double.')
- if(!d.categories.every(c=>label(c.id,100)&&label(c.name,50)&&['income','expense'].includes(c.type)&&validColor(c.color)&&icons.includes(c.icon))||!d.transactions.every(t=>validTransaction(t,d.categories))||!d.budgets.every(b=>label(b.id,100)&&integer(b.amount)&&(b.category===''||d.categories.some(c=>c.id===b.category&&c.type==='expense'))))throw new Error('La sauvegarde contient des données financières invalides.')
+ if(file?.version!==1||!d||!unique(d.categories,'id')||!unique(d.transactions,'id')||!unique(d.budgets,'id')||new Set(d.budgets.map(b=>JSON.stringify([b.category,b.month??'']))).size!==d.budgets.length)throw new Error('Structure invalide ou identifiants en double.')
+ if(!d.categories.every(c=>label(c.id,100)&&label(c.name,50)&&['income','expense'].includes(c.type)&&validColor(c.color)&&icons.includes(c.icon))||!d.transactions.every(t=>validTransaction(t,d.categories))||!d.budgets.every(b=>label(b.id,100)&&(b.month===undefined||b.month===''||validMonth(b.month))&&integer(b.amount)&&(b.category===''||d.categories.some(c=>c.id===b.category&&c.type==='expense'))))throw new Error('La sauvegarde contient des données financières invalides.')
  const openingBalance=Object.hasOwn(d,'openingBalance')?d.openingBalance:0
  if(!balanceFits(openingBalance,d.transactions))throw new Error('Le solde initial ou le total de la sauvegarde est invalide.')
  const s=d.settings
@@ -38,7 +39,11 @@ export function validateBackup(file,userId){
  const merchants=Object.hasOwn(d,'merchants')?d.merchants:[]
  const avatar=Object.hasOwn(d,'avatar')?d.avatar:{...defaultAvatar}
  if((active.length?!active.some(card=>card.id===primaryCardId):primaryCardId!==null)||!Array.isArray(merchants)||!merchants.every(name=>label(name,100))||!validAvatar(avatar))throw new Error('Les préférences du compte sont invalides.')
- return {openingBalance,cards,primaryCardId,merchants,avatar,categories:d.categories,transactions:d.transactions.map(t=>({...t,userId})),budgets:d.budgets,settings:s,demo:d.demo===true}
+ const notices=d.notices??[]
+ if(!unique(notices,'id')||notices.length>20||!notices.every(n=>label(n.id,100)&&label(n.text,240)&&stamp(n.stamp)))throw new Error('Historique des notifications invalide.')
+ if((s.lastNoticeId!==undefined&&!label(s.lastNoticeId,100))||(s.hideAmounts!==undefined&&typeof s.hideAmounts!=='boolean')||(s.dashboardHidden!==undefined&&(!Array.isArray(s.dashboardHidden)||!s.dashboardHidden.every(key=>['card','recent','budgets','rates','categories','summary'].includes(key)))))throw new Error('Options du tableau de bord invalides.')
+ const planning=validatePlanning(d,label,unique)
+ return {...planning,openingBalance,notices,cards,primaryCardId,merchants,avatar,categories:d.categories,transactions:d.transactions.map(t=>({...t,userId})),budgets:d.budgets,settings:s,demo:d.demo===true}
 }
 
 export function validateProfile(name,email){

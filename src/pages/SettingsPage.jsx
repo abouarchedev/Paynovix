@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { ArrowRight, Download, FlaskConical, Pencil, RefreshCw, Trash2, Upload } from 'lucide-react'
-import { useAuth } from '../context/AuthContext.jsx'
-import { useFinance } from '../context/FinanceContext.jsx'
+import { useAuth } from '../hooks/useAuth.js'
+import { useFinance } from '../hooks/useFinance.js'
 import { useExchangeRates } from '../hooks/useExchangeRates.js'
 import { updateProfile, changePassword } from '../services/authService.js'
 import { validateBackup } from '../utils/validators.js'
@@ -80,17 +80,21 @@ export default function SettingsPage(){
     <label className="setting-switch"><span><strong>Mode sombre</strong><small>Appliquer le thème sombre à Paynovix.</small></span><input className="theme-switch" type="checkbox" role="switch" checked={s.theme==='dark'} onChange={e=>settingsChange({theme:e.target.checked?'dark':'light'})}/></label>
     <Field label="Devise d’affichage"><select value={s.currency} onChange={e=>{const currency=e.target.value;settingsChange({currency});if(!rates[currency])toast.info('Taux indisponible. Les montants restent affichés en MAD.')}}><CurrencyOptions/></select></Field>
     {!rates[s.currency]&&<p className="muted">Le taux {s.currency} est indisponible. Les montants sont affichés en MAD.</p>}
+    <label className="setting-switch"><span><strong>Masquer les montants</strong><small>Protège l’affichage des soldes et des graphiques. Les formulaires ouverts et les exports contiennent les montants réels.</small></span><input className="theme-switch" type="checkbox" role="switch" checked={Boolean(s.hideAmounts)} onChange={e=>settingsChange({hideAmounts:e.target.checked})}/></label>
     <Link className="text-link" to="/carte">Gérer mes cartes <ArrowRight size={16}/></Link>
    </section>
-   <section className="panel compact-panel"><div className="panel-title"><h2>Solde initial</h2></div><p className="muted">Solde de départ du compte, en MAD.</p><div className="settings-actions"><strong className="opening-balance-value">{money(data.openingBalance/100)}</strong><button className="button secondary" type="button" onClick={()=>setEditingOpening(true)}><Pencil size={16} aria-hidden="true"/> Modifier le solde initial</button></div></section>
+   <section className="panel compact-panel"><div className="panel-title"><h2>Tableau de bord</h2></div>
+    {Object.entries({card:'Carte principale',recent:'Transactions récentes',budgets:'Budget mensuel',rates:'Taux de change',categories:'Dépenses par catégorie',summary:'Résumé financier'}).map(([key,label])=><label className="setting-switch" key={key}><span><strong>{label}</strong></span><input className="theme-switch" type="checkbox" role="switch" checked={!s.dashboardHidden?.includes(key)} onChange={e=>{const show=e.target.checked;save(current=>{const hidden=current.settings.dashboardHidden??[];return {...current,settings:{...current.settings,dashboardHidden:show?hidden.filter(item=>item!==key):[...new Set([...hidden,key])]}}})}}/></label>)}
+   </section>
+   <section className="panel compact-panel"><div className="panel-title"><h2>Solde initial</h2></div><p className="muted">Solde de départ du compte, en MAD.</p><div className="settings-actions"><strong className="opening-balance-value">{s.hideAmounts?'••••••':money(data.openingBalance/100)}</strong><button className="button secondary" type="button" onClick={()=>setEditingOpening(true)}><Pencil size={16} aria-hidden="true"/> Modifier le solde initial</button></div></section>
    <section className="panel compact-panel"><div className="panel-title"><h2>Taux de change</h2><button className="icon-button" aria-label="Actualiser les taux" disabled={loading} onClick={refresh}><RefreshCw size={18}/></button></div><RateList/></section>
    <section className="panel compact-panel"><div className="panel-title"><h2>Données personnelles et sauvegarde</h2></div>
     <p className="muted">La sauvegarde contient votre profil public, vos transactions, vos catégories, vos budgets, vos cartes, votre avatar, votre solde initial et vos préférences.</p>
     <div className="settings-actions">
      <button className="button secondary" onClick={()=>download('paynovix-sauvegarde.json',JSON.stringify({version:1,profile:{name:user.name,email:user.email},data},null,2),'application/json')}><Download size={17}/> Exporter en JSON</button>
      <label className="button secondary file-button"><Upload size={17}/> Importer une sauvegarde<input type="file" accept=".json,application/json" aria-label="Importer une sauvegarde JSON" onChange={importData}/></label>
-     <button className="button secondary" onClick={()=>setPending({title:'Charger les données de démonstration ?',text:'Les transactions, catégories, budgets et cartes actuels seront remplacés par des exemples fictifs.',label:'Charger',next:{...demoData(user.id),openingBalance:data.openingBalance,settings:s,avatar:data.avatar,merchants:data.merchants},message:'Données de démonstration chargées.'})}><FlaskConical size={17}/> Charger les données de démonstration</button>
-     </div><div className="settings-danger"><h3>Réinitialisation</h3><button className="button secondary danger-text" onClick={()=>setPending({title:'Réinitialiser les données financières ?',text:'Cette opération effacera les transactions, les budgets et les catégories personnalisées de ce compte.',label:'Réinitialiser',next:{...initialData(data.openingBalance),settings:s,avatar:data.avatar,merchants:data.merchants,cards:data.cards,primaryCardId:data.primaryCardId},message:'Données financières réinitialisées.'})}><Trash2 size={17}/> Réinitialiser les données financières</button>
+     <button className="button secondary" onClick={()=>setPending({title:'Charger les données de démonstration ?',text:'Les transactions, catégories, budgets, cartes et éléments de planification seront remplacés par les données de démonstration.',label:'Charger',next:{...demoData(user.id),openingBalance:data.openingBalance,settings:s,avatar:data.avatar,merchants:data.merchants},message:'Données de démonstration chargées.'})}><FlaskConical size={17}/> Charger les données de démonstration</button>
+     </div><div className="settings-danger"><h3>Réinitialisation</h3><button className="button secondary danger-text" onClick={()=>setPending({title:'Réinitialiser les données financières ?',text:'Cette opération effacera les transactions, les budgets, les catégories personnalisées et la planification de ce compte.',label:'Réinitialiser',next:{...initialData(data.openingBalance),settings:s,avatar:data.avatar,merchants:data.merchants,cards:data.cards,primaryCardId:data.primaryCardId},message:'Données financières réinitialisées.'})}><Trash2 size={17}/> Réinitialiser les données financières</button>
     </div>
    </section>
   </div>

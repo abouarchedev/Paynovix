@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { ToastContainer, toast } from 'react-toastify'
 import { CalendarDays, Menu, MoonStar, Search, Sun, X } from 'lucide-react'
-import { useAuth } from '../../context/AuthContext.jsx'
-import { useFinance } from '../../context/FinanceContext.jsx'
+import { useAuth } from '../../hooks/useAuth.js'
+import { useFinance } from '../../hooks/useFinance.js'
 import { read, write } from '../../services/storageService.js'
 import { dateLabel, day } from '../../utils/dates.js'
 import { IconButton } from '../common/IconButton.jsx'
@@ -87,7 +87,7 @@ export default function Layout(){
      <UserDropdown user={user} signOut={signOut}/>
     </div>
    </header>
-   <main className="main-content" id="main" tabIndex={-1}><Outlet/></main>
+   <main className="main-content" id="main" tabIndex={-1}><Suspense fallback={<p className="muted" role="status">Chargement de la page…</p>}><Outlet/></Suspense></main>
   </div>
   {search&&<SearchCommand transactions={data.transactions} cards={data.cards} onClose={()=>setSearch(false)}/>}
   {transaction&&<TransactionEditor item={transaction.id?transaction:null} onClose={()=>setTransaction(null)}/>}

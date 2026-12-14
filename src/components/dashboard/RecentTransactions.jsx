@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react'
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react'
-import { useFinance } from '../../context/FinanceContext.jsx'
+import { useFinance } from '../../hooks/useFinance.js'
 import { operations, partyName } from '../../data/merchants.js'
 import { dateLabel } from '../../utils/dates.js'
 import { TransactionDetails } from '../transactions/TransactionDetails.jsx'

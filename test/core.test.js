@@ -1,3 +1,7 @@
+import { openFinance, restoreFinance } from '../src/services/financeStorage.js'
+import { accountBalances, plannedDate, recordSubscription } from '../src/utils/planning.js'
+import { previewCsv } from '../src/utils/csvImport.js'
+import { buildCsv } from '../src/utils/export.js'
 import { initialData } from '../src/data/initialData.js'
 import { demoData } from '../src/data/demoData.js'
 import { defaultAvatar, validAvatar } from '../src/data/avatars.js'
@@ -6,7 +10,7 @@ import { addMerchant } from '../src/data/merchants.js'
 import { prepareAvatar } from '../src/services/avatarService.js'
 import { financeKey, read, write } from '../src/services/storageService.js'
 import { currentUser, logout, login, openDemo, register, updateProfile, changePassword } from '../src/services/authService.js'
-import { cachedRates, getRates, endpoint, parseRates, rateBetween } from '../src/services/currencyService.js'
+import { retryDelay, cachedRates, getRates, endpoint, parseRates, rateBetween } from '../src/services/currencyService.js'
 import { minor, openingBalanceInput, openingBalanceMinor, toMad } from '../src/utils/amounts.js'
 import { periodRange } from '../src/utils/dates.js'
 import { accountBalance, balanceActivity, balanceFits, budgetUsage, filtered, timeSeries, totals } from '../src/utils/calculations.js'
@@ -162,6 +166,122 @@ test('La démonstration utilise le même nom pour une session neuve ou existante
  write('paynovix.demo',{id:'demo',name:'Amine',email:'',demo:true},sessionStorage)
  assert.deepEqual(currentUser(),{id:'demo',name:'Monsieur',email:'',demo:true})
  logout()
+})
+
+test('Récupération : conserve le brut, rejette une sauvegarde invalide et protège contre le quota',()=>{
+ const storage=memory()
+ const user={id:'recuperation'}
+ const key=financeKey(user.id)
+ assert.equal(openFinance(user,storage).data.openingBalance,0)
+ storage.setItem(key,'{"incomplet":')
+ const failure=openFinance(user,storage)
+ assert.equal(failure.data,null)
+ assert.equal(failure.raw,'{"incomplet":')
+ assert.throws(()=>restoreFinance(user,{version:2},failure.raw,storage),/Structure/)
+ assert.equal(storage.getItem(key),failure.raw)
+ const backup={version:1,data:initialData(125)}
+ assert.throws(()=>restoreFinance(user,backup,'autre version',storage),/autre onglet/)
+ const full={...storage,setItem(){throw new Error('quota')}}
+ assert.throws(()=>restoreFinance(user,backup,failure.raw,full),/espace disponible/)
+ assert.equal(storage.getItem(key),failure.raw)
+ const writes=[]
+ const recording={...storage,setItem(name,value){writes.push([name,value]);storage.setItem(name,value)}}
+ assert.equal(restoreFinance(user,backup,failure.raw,recording).openingBalance,125)
+ assert.ok(writes[0][0].startsWith(key+'.recovery.'))
+ assert.equal(JSON.parse(writes[0][1]),failure.raw)
+ assert.equal(openFinance(user,storage).data.openingBalance,125)
+})
+
+test('Un registre de comptes corrompu reste intact après une inscription refusée',async()=>{
+ const raw='{"ancien":'
+ localStorage.setItem('paynovix.users',raw)
+ try{
+  assert.throws(currentUser,/registre local/)
+  await assert.rejects(register('Compte audit','audit@example.test','AuditTest123'),/registre local/)
+  assert.equal(localStorage.getItem('paynovix.users'),raw)
+ }finally{localStorage.removeItem('paynovix.users')}
+})
+
+test('Migration des comptes et transfert interne sans modification des flux',()=>{
+ const old=demoData('planning',new Date(2026,11,15))
+ const legacy={...old}
+ delete legacy.accounts
+ delete legacy.transfers
+ const data=validateBackup({version:1,data:legacy},'planning')
+ assert.equal(accountBalances(data).get('principal'),accountBalance(data))
+ const transfer={id:'vir-1',from:'principal',to:'epargne',amount:5000,date:'2026-12-15'}
+ const moved=validateBackup({version:1,data:{...data,accounts:[...data.accounts,{id:'epargne',name:'Épargne'}],transfers:[transfer]}},'planning')
+ const balances=accountBalances(moved)
+ assert.equal(balances.get('epargne'),5000)
+ assert.equal(balances.get('principal'),accountBalance(data)-5000)
+ assert.equal([...balances.values()].reduce((a,b)=>a+b),accountBalance(data))
+ assert.deepEqual(totals(moved.transactions),totals(data.transactions))
+ assert.deepEqual(budgetUsage(moved,'2026-12'),budgetUsage(data,'2026-12'))
+ assert.throws(()=>validateBackup({version:1,data:{...moved,transfers:[{...transfer,to:'principal'}]}},'planning'),/Transferts/)
+})
+
+test('Abonnement : fin de mois, échéance future et protection contre la double saisie',()=>{
+ const subscription={id:'sub-1',name:'Internet',category:'expense3',amount:3900,accountId:'principal',dueDay:31,start:'2026-01-01',posted:[]}
+ const data={...initialData(),subscriptions:[subscription]}
+ assert.equal(plannedDate('2026-02',31),'2026-02-28')
+ assert.equal(plannedDate('2028-02',31),'2028-02-29')
+ assert.throws(()=>recordSubscription(data,'sub-1','2026-02','2026-02-15'),/pas encore/)
+ const posted=recordSubscription(data,'sub-1','2026-02','2026-02-28')
+ assert.equal(totals(posted.transactions).expense,3900)
+ assert.equal(validateBackup({version:1,data:posted},'planning').subscriptions[0].posted[0],'2026-02')
+ assert.throws(()=>recordSubscription({...posted,transactions:[]},'sub-1','2026-02','2026-03-01'),/déjà/)
+})
+
+test('Une exception budgétaire remplace le budget permanent uniquement pour son mois',()=>{
+ const data=demoData('budgets',new Date(2026,11,15))
+ const recurring=data.budgets.find(b=>!b.category)
+ data.budgets.push({...recurring,id:'budget-decembre',month:'2026-12',amount:150000})
+ const checked=validateBackup({version:1,data},'budgets')
+ assert.equal(budgetUsage(checked,'2026-12').find(b=>!b.category).amount,150000)
+ assert.equal(budgetUsage(checked,'2026-11').find(b=>!b.category).amount,recurring.amount)
+})
+
+test('CSV : aller-retour des taux historiques, des guillemets et des formules neutralisées',()=>{
+ const source=demoData('csv',new Date(2026,11,15))
+ const sample=source.transactions.find(t=>t.currency==='EUR')
+ const item={...sample,title:'=2+2',description:'Café ; "test"\nSuite'}
+ const text=buildCsv([item],source.categories,source.cards,source.accounts)
+ assert.ok(text.startsWith('\uFEFF"Intitulé"'))
+ assert.ok(text.includes('"\'=2+2"'))
+ const target={...source,transactions:[]}
+ const preview=previewCsv(text,target)
+ assert.deepEqual(preview.errors,[])
+ assert.equal(preview.rows[0].title,item.title)
+ assert.equal(preview.rows[0].description,item.description)
+ assert.equal(preview.rows[0].mad,item.mad)
+ assert.equal(preview.rows[0].rate,item.rate)
+ assert.equal(preview.rows[0].rateSource,'manual')
+ assert.equal(previewCsv(text,{...target,transactions:preview.rows}).errors.length,1)
+ assert.throws(()=>previewCsv('Intitulé;Type\n"abc',target),/non terminé/)
+})
+
+test('Devises : expiration, erreur réseau, réponse non conforme et temporisation HTTP 429',async context=>{
+ const fixture=readFixture()
+ const now=Date.now()
+ assert.equal(retryDelay('30',now),30000)
+ const future=new Date(Math.floor(now/1000)*1000+45000)
+ assert.equal(retryDelay(future.toUTCString(),now),future.getTime()-now)
+ assert.equal(retryDelay(null,now),1200000)
+ const cache=parseRates(fixture)
+ write(cacheKeyForTest,{...cache,updated:now-20000,expires:now-10000})
+ const offline=await import('../src/services/currencyService.js?offline')
+ assert.ok(offline.cachedRates().expires<now)
+ const fetch=context.mock.method(globalThis,'fetch',async()=>{throw new TypeError('offline')})
+ await assert.rejects(offline.getRates(),/Impossible de joindre/)
+ assert.deepEqual(offline.cachedRates().rates,cache.rates)
+ const invalid=await import('../src/services/currencyService.js?invalid')
+ fetch.mock.mockImplementation(async()=>new Response(JSON.stringify({result:'success',rates:{MAD:1}})))
+ await assert.rejects(invalid.getRates(),/invalides/)
+ const limited=await import('../src/services/currencyService.js?limited')
+ fetch.mock.mockImplementation(async()=>new Response('',{status:429,headers:{'Retry-After':'30'}}))
+ await assert.rejects(limited.getRates(),/limité les requêtes/)
+ await assert.rejects(limited.getRates(),/temporairement limitée/)
+ localStorage.removeItem(cacheKeyForTest)
 })
 
 test('Un compte neuf démarre sans mouvement, ni budget, ni démo',()=>{

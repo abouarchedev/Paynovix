@@ -1,8 +1,9 @@
 import { number } from '../../utils/amounts.js'
-import { useFinance } from '../../context/FinanceContext.jsx'
+import { useFinance } from '../../hooks/useFinance.js'
 
 export function BudgetProgress({budget}){
- const {format}=useFinance()
+ const {data,format}=useFinance()
+ if(data.settings.hideAmounts)return <p className="muted">Montants et progression masqués.</p>
  const tone=budget.percent>100?'over':budget.percent>=80?'warning':'safe'
  return <div className="budget-progress">
   <div className="progress-label"><span>{budget.name}</span><strong>{number(budget.percent,1)} %</strong></div>

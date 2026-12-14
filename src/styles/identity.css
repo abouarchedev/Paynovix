@@ -1,3 +1,25 @@
+.recovery-shell {min-height:100dvh;display:grid;place-items:center;padding:20px}
+.recovery-shell>section {width:min(100%,630px)}
+.recovery-shell h1 {margin-block:16px;display:flex;gap:8px;align-items:center;font-size:clamp(1.3rem,4vw,2rem)}
+.recovery-shell h1 svg {flex:none}
+.route-loading {min-height:100dvh;display:grid;place-items:center}
+.planning-form {margin-block:12px}
+.month-selector {margin-bottom:12px}
+.month-field {display:grid;grid-template-columns:minmax(0,1fr) minmax(85px,.55fr);gap:10px;max-width:480px;min-width:0}
+.month-field select {min-width:0}
+
+.transaction-check input {width:16px;height:16px;accent-color:var(--link)}
+@media (max-width:735px) {
+ .finance-table .transaction-check {grid-column:1;grid-row:4;align-self:center}
+ .finance-table .transaction-check input {width:22px;height:22px}
+}
+.auth-registry-error {margin-block:12px}
+
+.planning-calendar {padding:0;margin:12px 0 0;list-style:none}
+.planning-calendar li>span {overflow-wrap:anywhere}
+.planning-calendar small {color:var(--muted)}
+.planning-transfer {flex-wrap:wrap;gap:6px}
+.planning-transfer span {overflow-wrap:anywhere}
 :root {--brand-accent:#195ac5;--card-radius:15px;--detail-gap:12px}
 [data-theme="dark"],.sidebar,.auth-bank,.virtual-card {--brand-accent:#a9ccff}
 .brand-word>span {color:var(--brand-accent)}
