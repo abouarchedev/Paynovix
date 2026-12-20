@@ -1,32 +1,130 @@
 :root {
- --scroll-size: 6px;
- --scroll-thumb: #9baac4;
- --scroll-hover: #667c9f;
+  --scroll-size: 6px;
+  --scroll-thumb: #9baac4;
+  --scroll-hover: #667c9f;
 }
-:root[data-theme=dark],:root:has(.auth-shell[data-auth-tone=dark]) {--scroll-thumb:#556b90;--scroll-hover:#829ac3}
-html,.sidebar-scroll,.notifications,.dialog,.command-results,.table-responsive {
- scrollbar-width:thin;
- scrollbar-color:var(--scroll-thumb) transparent;
+:root[data-theme='dark'],
+:root:has(.auth-shell[data-auth-tone='dark']) {
+  --scroll-thumb: #556b90;
+  --scroll-hover: #829ac3;
 }
-html,.sidebar-scroll {scrollbar-gutter:stable}
-html,.sidebar-scroll {scroll-behavior:smooth}
+html,
+.sidebar-scroll,
+.notifications,
+.dialog,
+.command-results,
+.table-responsive {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+html,
 .sidebar-scroll {
- --scroll-size:4px;
- --scroll-thumb:#44597f;
- --scroll-hover:#92a8d1;
- overscroll-behavior:contain;
+  scrollbar-gutter: stable;
 }
-.sidebar-scroll:is(:hover,:focus-within) {--scroll-thumb:var(--scroll-hover)}
+html,
+.sidebar-scroll {
+  scroll-behavior: smooth;
+}
+.sidebar-scroll {
+  --scroll-size: 4px;
+  --scroll-thumb: #44597f;
+  --scroll-hover: #92a8d1;
+  overscroll-behavior: contain;
+}
+.sidebar-scroll:is(:hover, :focus-within) {
+  --scroll-thumb: var(--scroll-hover);
+}
 @supports selector(::-webkit-scrollbar) {
- html,.sidebar-scroll,.notifications,.dialog,.command-results,.table-responsive {scrollbar-width:auto;scrollbar-color:auto}
- :is(html,.sidebar-scroll,.notifications,.dialog,.command-results,.table-responsive)::-webkit-scrollbar {width:var(--scroll-size);height:var(--scroll-size)}
- :is(html,.sidebar-scroll,.notifications,.dialog,.command-results,.table-responsive)::-webkit-scrollbar-track,
- :is(html,.sidebar-scroll,.notifications,.dialog,.command-results,.table-responsive)::-webkit-scrollbar-corner {background:transparent}
- :is(html,.sidebar-scroll,.notifications,.dialog,.command-results,.table-responsive)::-webkit-scrollbar-thumb {background:var(--scroll-thumb);border-radius:100px}
- :is(html,.sidebar-scroll,.notifications,.dialog,.command-results,.table-responsive)::-webkit-scrollbar-thumb:hover {background:var(--scroll-hover)}
- :is(html,.sidebar-scroll,.notifications,.dialog,.command-results,.table-responsive)::-webkit-scrollbar-button {display:none;width:0;height:0}
+  html,
+  .sidebar-scroll,
+  .notifications,
+  .dialog,
+  .command-results,
+  .table-responsive {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  :is(
+    html,
+    .sidebar-scroll,
+    .notifications,
+    .dialog,
+    .command-results,
+    .table-responsive
+  )::-webkit-scrollbar {
+    width: var(--scroll-size);
+    height: var(--scroll-size);
+  }
+  :is(
+    html,
+    .sidebar-scroll,
+    .notifications,
+    .dialog,
+    .command-results,
+    .table-responsive
+  )::-webkit-scrollbar-track,
+  :is(
+    html,
+    .sidebar-scroll,
+    .notifications,
+    .dialog,
+    .command-results,
+    .table-responsive
+  )::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  :is(
+    html,
+    .sidebar-scroll,
+    .notifications,
+    .dialog,
+    .command-results,
+    .table-responsive
+  )::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border-radius: 100px;
+  }
+  :is(
+      html,
+      .sidebar-scroll,
+      .notifications,
+      .dialog,
+      .command-results,
+      .table-responsive
+    )::-webkit-scrollbar-thumb:hover {
+    background: var(--scroll-hover);
+  }
+  :is(
+    html,
+    .sidebar-scroll,
+    .notifications,
+    .dialog,
+    .command-results,
+    .table-responsive
+  )::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
 }
-@media(forced-colors:active) {
- html,.sidebar-scroll,.notifications,.dialog,.command-results,.table-responsive {scrollbar-color:auto;scrollbar-width:auto}
- :is(html,.sidebar-scroll,.notifications,.dialog,.command-results,.table-responsive)::-webkit-scrollbar-thumb {background:ButtonText}
+@media (forced-colors: active) {
+  html,
+  .sidebar-scroll,
+  .notifications,
+  .dialog,
+  .command-results,
+  .table-responsive {
+    scrollbar-color: auto;
+    scrollbar-width: auto;
+  }
+  :is(
+    html,
+    .sidebar-scroll,
+    .notifications,
+    .dialog,
+    .command-results,
+    .table-responsive
+  )::-webkit-scrollbar-thumb {
+    background: ButtonText;
+  }
 }

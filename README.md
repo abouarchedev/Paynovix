@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Ouvrir l’adresse locale affichée par Vite, généralement http://localhost:5173. Créer un compte local ou utiliser **Explorer la démonstration** pour consulter des exemples fictifs.
+Ouvrir l’adresse locale affichée par Vite, généralement http://localhost:3000. Créer un compte local ou utiliser **Explorer la démonstration** pour consulter des exemples fictifs.
 
 ```bash
 npm run lint
@@ -31,7 +31,7 @@ Le workflow GitHub Actions exécute `npm ci`, le lint, les tests et le build sur
 
 - Connexion, inscription, profil et session temporaire ou persistante.
 - Tableau de bord, filtres de période, graphiques et thèmes clair et sombre.
-- Cartes fictives multiples avec onze thèmes, réseau, titulaire, aperçu, carte principale et archivage. Un seul solde global est partagé par les cartes.
+- Cartes fictives multiples avec six thèmes proposés, réseau, titulaire, aperçu, carte principale et archivage. Un seul solde global est partagé par les cartes.
 - Transactions avec détails, nature de l’opération, marchand, bénéficiaire, expéditeur et carte facultative. Recherche, filtre par carte, tri, pagination et export CSV.
 - Catalogue local de marchands et suggestions personnalisées réutilisables.
 - Photo de profil PNG, JPEG ou WebP redimensionnée localement, avatars prédéfinis et couleurs personnalisables.
@@ -39,7 +39,7 @@ Le workflow GitHub Actions exécute `npm ci`, le lint, les tests et le build sur
 - Catégories personnalisables avec protection des catégories utilisées, budgets récurrents mensuels et alertes.
 - Saisie multidevise, convertisseur indépendant, rapports, sauvegarde et import JSON.
 - Données fictives facultatives et réinitialisation confirmée dans les paramètres.
-- Objectifs d’épargne, abonnements mensuels, calendrier financier et comptes locaux avec transferts internes.
+- Objectifs d’épargne, abonnements mensuels, calendrier financier mensuel et comptes locaux avec transferts internes. Les comptes sans association peuvent être supprimés. Les abonnements peuvent être modifiés, arrêtés ou repris.
 - Budgets propres à un mois ou récurrents et bilan mensuel comparatif.
 - Import CSV Paynovix avec aperçu, validation et détection des doublons. Sélection de transactions pour l’export.
 - Masquage des montants, historique de notifications et personnalisation du tableau de bord.
@@ -51,6 +51,10 @@ Depuis la page de connexion, cliquez sur **Explorer la démonstration**. Le tabl
 ![Planification Paynovix avec des données fictives](docs/audit-planification.jpg)
 
 [Budgets sur mobile en mode sombre](docs/audit-budget-mobile.jpg) · [Rapport d’audit](docs/AUDIT.md) · [Ressources UI](docs/UI-RESOURCES.md)
+
+## Style du code
+
+Le code utilise une indentation de deux espaces et des noms explicites. Le fichier `.prettierrc.json` fixe le format commun pour JavaScript, JSX et CSS. La commande `npm exec --yes --package=prettier@3.6.2 -- prettier --write src test` permet de réappliquer ce format si nécessaire.
 
 ## Stack et architecture
 
@@ -90,6 +94,10 @@ L’authentification est conçue pour un projet pédagogique. PBKDF2-SHA-256 ave
 Une donnée financière illisible ouvre un écran de récupération. Le texte brut peut être téléchargé, puis une sauvegarde JSON version 1 validée peut être restaurée. La restauration archive le texte d’origine localement. Si le stockage manque de place, la restauration s’arrête et l’ancienne valeur reste en place. Les registres bruts de comptes contiennent des empreintes de mots de passe. Conservez leur export en privé.
 
 Les anciennes données conservent leur solde et leurs transactions dans le compte principal. Les comptes supplémentaires commencent à zéro. Un transfert interne modifie deux soldes locaux et ne crée aucun flux global. En mode masqué, les exports et les formulaires explicitement ouverts conservent les valeurs nécessaires.
+
+## Guide rapide
+
+Le tableau de bord propose un guide. Ajoutez un mouvement depuis Transactions, fixez une enveloppe dans Budgets, puis consultez le calendrier dans Planification et les Rapports. Le bouton Imprimer / PDF permet de sauvegarder le rapport dans la boîte d’impression du navigateur. La dernière suppression effectuée via les actions courantes peut être annulée pendant la session, jusqu’à la fermeture du message ou une nouvelle suppression.
 
 ## Roadmap
 
