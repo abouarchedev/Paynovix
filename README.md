@@ -107,6 +107,6 @@ Le tableau de bord propose un guide. Ajoutez un mouvement depuis Transactions, f
 
 ## Auteurs
 
-- Membre 1 — à compléter
-- Membre 2 — à compléter
-- Membre 3 — à compléter
+- Aymen Abouarche
+- Eddoubaji Mohammed Amine
+- Hadrami Mohamed Reda
