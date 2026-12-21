@@ -384,7 +384,7 @@
   opacity: 0.2;
 }
 .card-pearl:not([style])
-  :is(.virtual-bottom small, .virtual-balance small, .virtual-label, .virtual-cap) {
+  :is(.virtual-details small, .virtual-balance small, .virtual-label, .virtual-cap) {
   color: #263d61;
 }
 .card-pearl[style] {
@@ -399,14 +399,22 @@
   --card-start: #80253e;
   --card-end: #350e25;
 }
-.virtual-middle {
+.virtual-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(49px, 24%);
+  align-items: end;
+  gap: clamp(6px, 2cqi, 14px);
+  min-width: 0;
+  flex: 1;
+}
+.virtual-info {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: clamp(8px, 4cqi, 18px);
   min-width: 0;
 }
-.virtual-middle .virtual-balance {
+.virtual-balance {
   min-width: 0;
 }
 .virtual-balance strong {
@@ -415,17 +423,14 @@
 .virtual-number {
   font-size: clamp(9px, 4cqi, 14px);
 }
-.virtual-bottom > div {
-  min-width: 0;
-}
-.virtual-bottom small {
+.virtual-details small {
   overflow-wrap: anywhere;
   line-height: 1.15;
 }
-.card-network {
-  width: clamp(38px, 20cqi, 72px);
-  max-width: 29%;
-  flex: none;
+.virtual-details .virtual-number {
+  white-space: nowrap;
+  letter-spacing: 0.025em;
+  font-size: clamp(8px, 3.7cqi, 14px);
 }
 .network-logo {
   display: grid;
@@ -448,6 +453,30 @@
 }
 .network-logo-other {
   color: #35445e;
+}
+.network-logo-face {
+  width: 100%;
+  height: clamp(25px, 13cqi, 54px);
+  aspect-ratio: auto;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  overflow: visible;
+}
+.network-logo-face img {
+  object-fit: contain;
+}
+.network-logo-face.network-logo-paynovix img {
+  width: 100%;
+  height: 100%;
+  max-width: 46px;
+}
+.network-logo-face.network-logo-monochrome img {
+  filter: brightness(0) invert(1);
+}
+.card-pearl:not([style]) .network-logo-face.network-logo-monochrome img {
+  filter: brightness(0);
 }
 .network-picker {
   min-width: 0;
@@ -491,8 +520,10 @@
   outline-offset: 2px;
 }
 .virtual-card .chip {
-  width: clamp(22px, 11cqi, 38px);
-  height: clamp(17px, 8cqi, 28px);
+  width: clamp(28px, 12cqi, 52px);
+  height: clamp(21px, 9cqi, 39px);
+  border-radius: 6px;
+  box-shadow: inset 0 0 3px #6e624d;
 }
 .merchant-mark {
   display: grid;

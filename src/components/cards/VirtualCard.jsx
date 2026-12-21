@@ -31,41 +31,43 @@ export function VirtualCard({ card, showBalance = false }) {
           <Nfc size={17} aria-hidden="true" />
         </span>
       </div>
-      <div className="virtual-middle">
-        <span className="chip" aria-hidden="true" />
-        {showBalance && (
-          <div className="virtual-balance">
-            <small>Solde global partagé</small>
-            <div>
-              <strong>{hidden ? '••••••••' : format(balance)}</strong>
-              <button
-                type="button"
-                className="card-eye"
-                onClick={() =>
-                  save((d) => ({
-                    ...d,
-                    cards: d.cards.map((item) =>
-                      item.id === id ? { ...item, hidden: !item.hidden } : item,
-                    ),
-                  }))
-                }
-                aria-label={hidden ? 'Afficher le solde' : 'Masquer le solde'}
-              >
-                {hidden ? <EyeOff size={17} /> : <Eye size={17} />}
-              </button>
+      <div className="virtual-body">
+        <div className="virtual-info">
+          {showBalance && (
+            <div className="virtual-balance">
+              <small>Solde global partagé</small>
+              <div>
+                <strong>{hidden ? '••••••••' : format(balance)}</strong>
+                <button
+                  type="button"
+                  className="card-eye"
+                  onClick={() =>
+                    save((d) => ({
+                      ...d,
+                      cards: d.cards.map((item) =>
+                        item.id === id ? { ...item, hidden: !item.hidden } : item,
+                      ),
+                    }))
+                  }
+                  aria-label={hidden ? 'Afficher le solde' : 'Masquer le solde'}
+                >
+                  {hidden ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </div>
             </div>
+          )}
+          <div className="virtual-details">
+            <span className="virtual-number">
+              <span className="visually-hidden">Carte se terminant par {digits}</span>
+              <span aria-hidden="true">•••• &nbsp; •••• &nbsp; •••• &nbsp; {digits || '0000'}</span>
+            </span>
+            <small>{holder || user.name}</small>
           </div>
-        )}
-      </div>
-      <div className="virtual-bottom">
-        <div>
-          <span className="virtual-number">
-            <span className="visually-hidden">Carte se terminant par {digits}</span>
-            <span aria-hidden="true">•••• &nbsp; •••• &nbsp; •••• &nbsp; {digits || '0000'}</span>
-          </span>
-          <small>{holder || user.name}</small>
         </div>
-        <div className="card-network"><NetworkLogo network={network} /></div>
+        <div className="card-hardware">
+          <span className="chip" aria-hidden="true" />
+          <NetworkLogo network={network} cardFace lightCard={theme === 'pearl' && !color} />
+        </div>
       </div>
     </div>
   )

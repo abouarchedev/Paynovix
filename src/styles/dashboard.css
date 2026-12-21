@@ -299,8 +299,7 @@
 .virtual-card:hover .card-decoration i {
   transform: rotate(-23deg) translate(-3px, 3px);
 }
-.virtual-top,
-.virtual-bottom {
+.virtual-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -332,7 +331,7 @@
   text-transform: uppercase;
 }
 .virtual-balance small,
-.virtual-bottom small {
+.virtual-details small {
   display: block;
   color: #dee7ff;
   font-size: 11px;
@@ -362,10 +361,10 @@
 .card-eye:hover {
   background: #b2ceff40;
 }
-.virtual-bottom > div:first-child {
+.virtual-details {
   min-width: 0;
 }
-.virtual-bottom small {
+.virtual-details small {
   margin-top: 4px;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -377,10 +376,12 @@
 }
 .card-hardware {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  color: #dbe5ff;
-  flex: none;
+  justify-content: flex-end;
+  gap: clamp(4px, 2cqi, 9px);
+  min-width: 0;
+  color: inherit;
 }
 .chip {
   width: 35px;
