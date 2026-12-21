@@ -23,6 +23,10 @@ npm run preview
 
 ## Déploiement statique
 
+Pour publier sur GitHub Pages, sélectionner **GitHub Actions** dans les paramètres Pages du dépôt. Le workflow `deploy.yml` vérifie et publie automatiquement le site après chaque modification de `main`. La navigation utilise des liens avec `#` sur GitHub Pages pour permettre le rechargement direct des pages.
+
+Adresse de publication : [Paynovix sur GitHub Pages](https://abouarchedev.github.io/Paynovix/).
+
 Le fichier `vercel.json` prépare le préréglage Vite, le build et la réécriture des routes vers `index.html`. Dans Vercel, utiliser la racine du dépôt et Node.js 22. Le répertoire de sortie est `dist`. Aucun secret ni variable d’environnement n’est nécessaire. Web Crypto requiert HTTPS ou un hôte local approuvé par le navigateur. [Documentation Vite sur Vercel](https://vercel.com/docs/frameworks/frontend/vite)
 
 Le workflow GitHub Actions exécute `npm ci`, le lint, les tests et le build sur les demandes de fusion et les modifications de `main`.
