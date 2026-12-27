@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language.js'
 import { useId, useState } from 'react'
 import { useFinance } from '../../hooks/useFinance.js'
 import { openingBalanceInput, openingBalanceMinor } from '../../utils/amounts.js'
@@ -15,11 +16,11 @@ export function OpeningBalanceDialog({ onClose }) {
     event.preventDefault()
     const amount = openingBalanceMinor(new FormData(event.currentTarget).get('openingBalance'))
     if (!Number.isSafeInteger(amount)) {
-      setError('Saisissez un montant valide en MAD, avec deux décimales au maximum.')
+      setError(translate('Saisissez un montant valide en MAD, avec deux décimales au maximum.'))
       return
     }
     if (!balanceFits(amount, data.transactions)) {
-      setError('Ce montant dépasse la limite de calcul avec vos transactions actuelles.')
+      setError(translate('Ce montant dépasse la limite de calcul avec vos transactions actuelles.'))
       return
     }
     if (save((current) => ({ ...current, openingBalance: amount }), 'Solde initial enregistré.'))
@@ -27,11 +28,12 @@ export function OpeningBalanceDialog({ onClose }) {
   }
 
   return (
-    <Modal title="Modifier le solde initial" onClose={onClose}>
+    <Modal title={translate('Modifier le solde initial')} onClose={onClose}>
       <form className="form-grid" onSubmit={submit} onChange={() => setError('')}>
         <p className="muted wide">
-          Le solde total correspond au solde initial, augmenté des revenus et diminué des dépenses.
-          Le solde initial est exclu des budgets et du taux d’épargne.
+          {translate(
+            'Le solde total correspond au solde initial, augmenté des revenus et diminué des dépenses. Le solde initial est exclu des budgets et du taux d’épargne.',
+          )}
         </p>
         <OpeningBalanceField
           defaultValue={openingBalanceInput(data.openingBalance)}

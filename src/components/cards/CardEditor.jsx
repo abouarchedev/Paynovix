@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language.js'
 import { useState } from 'react'
 import {
   cardAppearance,
@@ -22,20 +23,20 @@ export function CardEditor({ card, onClose, onSave }) {
     setError('')
   }
   const fields = [
-    ['type', 'Type de carte', cardTypes],
-    ['support', 'Support', supports],
+    ['type', translate('Type de carte'), cardTypes],
+    ['support', translate('Support'), supports],
     [
       'theme',
-      'Thème',
+      translate('Thème'),
       Object.entries(cardThemes).filter(
         ([key]) => popularCardThemes.includes(key) || key === card.theme,
       ),
     ],
-    ['finish', 'Finition', finishes],
+    ['finish', translate('Finition'), finishes],
   ]
   return (
     <Modal
-      title={card.name ? 'Modifier la carte' : 'Ajouter une carte fictive'}
+      title={card.name ? translate('Modifier la carte') : translate('Ajouter une carte fictive')}
       onClose={onClose}
       className="card-editor"
     >
@@ -45,14 +46,14 @@ export function CardEditor({ card, onClose, onSave }) {
           event.preventDefault()
           const value = { ...draft, name: draft.name.trim(), holder: draft.holder.trim() }
           if (!validCard(value)) {
-            setError('Vérifiez le nom de la carte et les quatre chiffres fictifs.')
+            setError(translate('Vérifiez le nom de la carte et les quatre chiffres fictifs.'))
             return
           }
           if (onSave(value)) onClose()
         }}
       >
         <div className="form-grid">
-          <Field label="Nom de la carte">
+          <Field label={translate('Nom de la carte')}>
             <input
               required
               maxLength={50}
@@ -60,15 +61,15 @@ export function CardEditor({ card, onClose, onSave }) {
               onChange={(e) => set('name', e.target.value)}
             />
           </Field>
-          <Field label="Titulaire personnalisé">
+          <Field label={translate('Titulaire personnalisé')}>
             <input
               maxLength={70}
               value={draft.holder}
               onChange={(e) => set('holder', e.target.value)}
-              placeholder="Nom du profil par défaut"
+              placeholder={translate('Nom du profil par défaut')}
             />
           </Field>
-          <Field label="Quatre chiffres fictifs">
+          <Field label={translate('Quatre chiffres fictifs')}>
             <input
               required
               inputMode="numeric"
@@ -79,7 +80,7 @@ export function CardEditor({ card, onClose, onSave }) {
             />
           </Field>
           <fieldset className="wide network-picker">
-            <legend>Réseau de paiement</legend>
+            <legend>{translate('Réseau de paiement')}</legend>
             <div className="network-options">
               {networks.map((network) => (
                 <label key={network} className="network-option">
@@ -92,7 +93,7 @@ export function CardEditor({ card, onClose, onSave }) {
                     className="visually-hidden"
                   />
                   <NetworkLogo network={network} decorative />
-                  <span>{network}</span>
+                  <span>{translate(network)}</span>
                 </label>
               ))}
             </div>
@@ -104,14 +105,14 @@ export function CardEditor({ card, onClose, onSave }) {
                   const [value, name] = Array.isArray(option) ? option : [option, option]
                   return (
                     <option key={value} value={value}>
-                      {name}
+                      {translate(name)}
                     </option>
                   )
                 })}
               </select>
             </Field>
           ))}
-          <Field label="Couleur personnalisée">
+          <Field label={translate('Couleur personnalisée')}>
             <input
               type="color"
               value={draft.color || '#173666'}
@@ -124,7 +125,7 @@ export function CardEditor({ card, onClose, onSave }) {
               checked={draft.hidden}
               onChange={(e) => set('hidden', e.target.checked)}
             />{' '}
-            Masquer le solde partagé
+            {translate('Masquer le solde partagé')}
           </label>
         </div>
         {error && (
@@ -138,9 +139,9 @@ export function CardEditor({ card, onClose, onSave }) {
             className="button secondary"
             onClick={() => setDraft((current) => ({ ...current, ...cardAppearance }))}
           >
-            Réinitialiser l’apparence
+            {translate('Réinitialiser l’apparence')}
           </button>
-          <button className="button primary">Enregistrer</button>
+          <button className="button primary">{translate('Enregistrer')}</button>
         </div>
       </form>
     </Modal>

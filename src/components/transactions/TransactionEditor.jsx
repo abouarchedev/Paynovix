@@ -1,13 +1,16 @@
+import { TransactionAdvancedFields } from './TransactionAdvancedFields.jsx'
+import { accountName, categoryName } from '../../i18n/categoryName.js'
+import { translate } from '../../i18n/language.js'
 import { useId, useState } from 'react'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useFinance } from '../../hooks/useFinance.js'
 import { useExchangeRates } from '../../hooks/useExchangeRates.js'
 import { day } from '../../utils/dates.js'
-import { addMerchant, merchants, operations, partyLabels } from '../../data/merchants.js'
+import { addMerchant, operations } from '../../data/merchants.js'
 import { payments } from '../../data/catalogs.js'
 import { rateBetween } from '../../services/currencyService.js'
-import { minor, toMad, scale, number } from '../../utils/amounts.js'
-import { validTransaction } from '../../utils/validators.js'
+import { minor, scale, number } from '../../utils/amounts.js'
+import { prepareTransaction } from '../../utils/transactionDraft.js'
 import { Field } from '../common/Field.jsx'
 import { Modal } from '../common/Modal.jsx'
 import { CurrencyOptions } from '../common/CurrencyOptions.jsx'
@@ -47,88 +50,44 @@ export function TransactionEditor({ item, onClose }) {
   const requireManual = draft.currency !== 'MAD' && !preserved && (!liveRate || historical)
   function submit(e) {
     e.preventDefault()
-    const { manual, ...fields } = draft
-    const timestamp = new Date().toISOString()
-    const amount = minor(draft.amount, draft.currency)
-    if (!Number.isFinite(amount)) {
-      setError('Montant : saisissez une valeur positive avec la précision de la devise choisie.')
-      return
-    }
-    if (!draft.title.trim()) {
-      setError('Intitulé : saisissez un nom pour cette transaction.')
-      return
-    }
-    if (!fields.category && !categories.length) {
-      setError('Catégorie : créez une catégorie adaptée avant d’enregistrer.')
-      return
-    }
-    const custom = draft.currency !== 'MAD' && manual.trim() !== ''
-    const rate =
-      draft.currency === 'MAD'
-        ? 1
-        : custom
-          ? Number(manual.replace(',', '.'))
-          : preserved
-            ? item.rate
-            : requireManual
-              ? null
-              : liveRate
-    const t = {
-      ...fields,
-      title: fields.title.trim(),
-      category: fields.category || categories[0]?.id,
-      id: item?.id || crypto.randomUUID(),
-      userId: user.id,
-      amount,
-      rate,
-      mad: toMad(amount, draft.currency, rate),
-      rateDate:
-        draft.currency === 'MAD' || custom
-          ? draft.date
-          : preserved
-            ? item.rateDate
-            : snapshot
-              ? day(new Date(snapshot.updated))
-              : '',
-      rateSource:
-        draft.currency === 'MAD' ? 'base' : custom ? 'manual' : preserved ? item.rateSource : 'api',
-      created: item?.created || timestamp,
-      updated: timestamp,
-    }
-    for (const key of Object.keys(partyLabels)) {
-      if (key === party) t[key] = (fields[key] || '').trim()
-      else delete t[key]
-    }
-    t.reference = (fields.reference || '').trim()
-    if (!validTransaction(t, data.categories)) {
-      setError(
-        'Vérifiez le montant, la précision de la devise, la catégorie, la date et le taux de change.',
-      )
-      return
-    }
-    if (
-      !Number.isSafeInteger(
-        data.transactions.reduce((sum, x) => sum + (x.id === t.id ? 0 : x.mad), t.mad),
-      )
-    ) {
-      setError('Le montant total des transactions dépasse la limite prise en charge.')
+    let transaction
+    try {
+      transaction = prepareTransaction({
+        draft,
+        item,
+        snapshot,
+        preserved,
+        liveRate,
+        requireManual,
+        categories,
+        allCategories: data.categories,
+        transactions: data.transactions,
+        party,
+        userId: user.id,
+      })
+    } catch (error) {
+      setError(translate(error.message))
       return
     }
     const saved = save(
       (d) => {
         if (
-          t.cardId &&
+          transaction.cardId &&
           !d.cards.some(
-            (card) => card.id === t.cardId && (!card.archived || item?.cardId === card.id),
+            (card) =>
+              card.id === transaction.cardId && (!card.archived || item?.cardId === card.id),
           )
         )
-          throw new Error('La carte associée n’est plus disponible.')
+          throw new Error(translate('La carte associée n’est plus disponible.'))
         return {
           ...d,
-          merchants: remember && t.merchant ? addMerchant(d.merchants, t.merchant) : d.merchants,
+          merchants:
+            remember && transaction.merchant
+              ? addMerchant(d.merchants, transaction.merchant)
+              : d.merchants,
           transactions: item
-            ? d.transactions.map((x) => (x.id === item.id ? t : x))
-            : [t, ...d.transactions],
+            ? d.transactions.map((x) => (x.id === item.id ? transaction : x))
+            : [transaction, ...d.transactions],
         }
       },
       item ? 'Transaction modifiée.' : 'Transaction ajoutée.',
@@ -136,28 +95,33 @@ export function TransactionEditor({ item, onClose }) {
     if (saved) onClose()
     else
       setError(
-        'La transaction n’a pas pu être enregistrée. Vérifiez les informations ou le message de sauvegarde.',
+        translate(
+          'La transaction n’a pas pu être enregistrée. Vérifiez les informations ou le message de sauvegarde.',
+        ),
       )
   }
   return (
-    <Modal title={item ? 'Modifier la transaction' : 'Ajouter une transaction'} onClose={onClose}>
+    <Modal
+      title={item ? translate('Modifier la transaction') : translate('Ajouter une transaction')}
+      onClose={onClose}
+    >
       <form className="form-grid" onSubmit={submit}>
         {error && (
           <p id="transaction-error" role="alert" className="wide form-error">
-            {error}
+            {translate(error)}
           </p>
         )}
-        <Field label="Intitulé" wide>
+        <Field label={translate('Intitulé')} wide>
           <input
             value={draft.title}
             onChange={(e) => set({ title: e.target.value })}
             maxLength={100}
-            placeholder="Ex. Courses alimentaires"
+            placeholder={translate('Ex. Courses alimentaires')}
             required
             autoFocus
           />
         </Field>
-        <Field label="Nature de l’opération">
+        <Field label={translate('Nature de l’opération')}>
           <select
             value={draft.operation || ''}
             onChange={(e) => {
@@ -173,39 +137,39 @@ export function TransactionEditor({ item, onClose }) {
               })
             }}
           >
-            <option value="">Non précisée</option>
+            <option value="">{translate('Non précisée')}</option>
             {Object.entries(operations).map(([key, value]) => (
               <option key={key} value={key}>
-                {value.label}
+                {translate(value.label)}
               </option>
             ))}
           </select>
         </Field>
-        <Field label="Type">
+        <Field label={translate('Type')}>
           <select
             disabled={Boolean(operation?.type)}
             value={draft.type}
             onChange={(e) => set({ type: e.target.value, category: '' })}
           >
-            <option value="expense">Dépense</option>
-            <option value="income">Revenu</option>
+            <option value="expense">{translate('Dépense')}</option>
+            <option value="income">{translate('Revenu')}</option>
           </select>
         </Field>
-        <Field label="Catégorie">
+        <Field label={translate('Catégorie')}>
           <select
             required
             value={draft.category || categories[0]?.id || ''}
             onChange={(e) => set({ category: e.target.value })}
           >
-            {!categories.length && <option value="">Créez une catégorie</option>}
+            {!categories.length && <option value="">{translate('Créez une catégorie')}</option>}
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name}
+                {categoryName(c)}
               </option>
             ))}
           </select>
         </Field>
-        <Field label="Montant">
+        <Field label={translate('Montant')}>
           <input
             aria-invalid={Boolean(error && !Number.isFinite(minor(draft.amount, draft.currency)))}
             aria-describedby={error ? 'transaction-error' : undefined}
@@ -216,7 +180,7 @@ export function TransactionEditor({ item, onClose }) {
             onChange={(e) => set({ amount: e.target.value })}
           />
         </Field>
-        <Field label="Devise">
+        <Field label={translate('Devise')}>
           <select
             value={draft.currency}
             onChange={(e) => set({ currency: e.target.value, manual: '' })}
@@ -229,8 +193,12 @@ export function TransactionEditor({ item, onClose }) {
             <Field
               label={
                 requireManual
-                  ? 'Taux manuel requis · MAD pour 1 ' + draft.currency
-                  : 'Taux manuel facultatif · MAD pour 1 ' + draft.currency
+                  ? translate('Taux manuel requis · MAD pour 1 {currency}', {
+                      currency: draft.currency,
+                    })
+                  : translate('Taux manuel facultatif · MAD pour 1 {currency}', {
+                      currency: draft.currency,
+                    })
               }
               wide
             >
@@ -240,24 +208,28 @@ export function TransactionEditor({ item, onClose }) {
                 value={draft.manual}
                 onChange={(e) => set({ manual: e.target.value })}
                 placeholder={
-                  preserved ? String(item.rate) : liveRate ? number(liveRate, 6) : 'Saisir le taux'
+                  preserved
+                    ? String(item.rate)
+                    : liveRate
+                      ? number(liveRate, 6)
+                      : translate('Saisir le taux')
                 }
               />
             </Field>
             <small>
               {requireManual
                 ? historical
-                  ? 'Un taux historique doit être saisi manuellement.'
-                  : 'Aucun taux disponible pour cette devise.'
+                  ? translate('Un taux historique doit être saisi manuellement.')
+                  : translate('Aucun taux disponible pour cette devise.')
                 : preserved
-                  ? 'Le taux d’origine sera conservé si ce champ reste vide.'
+                  ? translate('Le taux d’origine sera conservé si ce champ reste vide.')
                   : stale
-                    ? 'Le dernier taux connu peut être obsolète.'
-                    : 'Le taux indicatif affiché sera enregistré avec la transaction.'}
+                    ? translate('Le dernier taux connu peut être obsolète.')
+                    : translate('Le taux indicatif affiché sera enregistré avec la transaction.')}
             </small>
           </div>
         )}
-        <Field label="Date">
+        <Field label={translate('Date')}>
           <input
             required
             type="date"
@@ -265,124 +237,45 @@ export function TransactionEditor({ item, onClose }) {
             onChange={(e) => set({ date: e.target.value })}
           />
         </Field>
-        <Field label="Compte financier">
+        <Field label={translate('Compte financier')}>
           <select
             value={draft.accountId || 'principal'}
             onChange={(e) => set({ accountId: e.target.value })}
           >
             {data.accounts.map((account) => (
               <option key={account.id} value={account.id}>
-                {account.name}
+                {accountName(account)}
               </option>
             ))}
           </select>
         </Field>
-        <Field label="Mode de paiement">
+        <Field label={translate('Mode de paiement')}>
           <select
             value={draft.payment}
             onChange={(e) => set({ payment: e.target.value, cardId: '' })}
           >
             {payments.map((p) => (
-              <option key={p}>{p}</option>
+              <option key={p} value={p}>
+                {translate(p)}
+              </option>
             ))}
           </select>
         </Field>
-        <details
-          className="wide advanced-fields"
-          open={Boolean(
-            item?.cardId ||
-              item?.merchant ||
-              item?.sender ||
-              item?.beneficiary ||
-              item?.time ||
-              item?.reference ||
-              item?.description,
-          )}
-        >
-          <summary>Options avancées</summary>
-          <div className="form-grid">
-            {draft.payment === payments[1] && (
-              <Field label="Carte associée (facultative)">
-                <select
-                  value={draft.cardId || ''}
-                  onChange={(e) => set({ cardId: e.target.value })}
-                >
-                  <option value="">Aucune carte</option>
-                  {data.cards
-                    .filter((card) => !card.archived || card.id === item?.cardId)
-                    .map((card) => (
-                      <option key={card.id} value={card.id}>
-                        {card.name} · {card.digits}
-                        {card.archived ? ' (archivée)' : ''}
-                      </option>
-                    ))}
-                </select>
-              </Field>
-            )}
-            {party && (
-              <Field
-                label={
-                  (draft.operation === 'withdrawal'
-                    ? 'Distributeur ou établissement'
-                    : draft.operation === 'subscription'
-                      ? 'Service'
-                      : partyLabels[party]) + ' (facultatif)'
-                }
-              >
-                <input
-                  maxLength={100}
-                  value={draft[party] || ''}
-                  list={party === 'merchant' ? merchantList : undefined}
-                  onChange={(e) => set({ [party]: e.target.value })}
-                />
-              </Field>
-            )}
-            {party === 'merchant' && (
-              <>
-                <datalist id={merchantList}>
-                  {[...merchants, ...data.merchants].map((name) => (
-                    <option key={name} value={name} />
-                  ))}
-                </datalist>
-                <label className="check wide">
-                  <input
-                    type="checkbox"
-                    checked={remember}
-                    onChange={(e) => setRemember(e.target.checked)}
-                  />{' '}
-                  Mémoriser ce nom dans mes suggestions
-                </label>
-              </>
-            )}
-            <Field label="Heure (facultative)">
-              <input
-                type="time"
-                value={draft.time || ''}
-                onChange={(e) => set({ time: e.target.value })}
-              />
-            </Field>
-            <Field label="Référence (facultative)">
-              <input
-                maxLength={100}
-                value={draft.reference || ''}
-                onChange={(e) => set({ reference: e.target.value })}
-              />
-            </Field>
-            <Field label="Description (facultative)" wide>
-              <textarea
-                rows="2"
-                maxLength={500}
-                value={draft.description}
-                onChange={(e) => set({ description: e.target.value })}
-              />
-            </Field>
-          </div>
-        </details>
+        <TransactionAdvancedFields
+          item={item}
+          draft={draft}
+          set={set}
+          data={data}
+          party={party}
+          merchantList={merchantList}
+          remember={remember}
+          setRemember={setRemember}
+        />
         <div className="wide modal-actions">
           <button className="button secondary" type="button" onClick={onClose}>
-            Annuler
+            {translate('Annuler')}
           </button>
-          <button className="button primary">Enregistrer</button>
+          <button className="button primary">{translate('Enregistrer')}</button>
         </div>
       </form>
     </Modal>

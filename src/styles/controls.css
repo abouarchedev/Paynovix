@@ -131,7 +131,7 @@
 .finance-table th {
   font-size: 12px;
   color: var(--muted);
-  text-align: left;
+  text-align: start;
   background: var(--soft);
   white-space: nowrap;
   font-weight: 700;
@@ -384,7 +384,7 @@
 .theme-switch::after {
   content: '';
   position: absolute;
-  left: 3px;
+  inset-inline-start: 3px;
   top: 3px;
   width: 17px;
   height: 17px;
@@ -399,7 +399,7 @@
   border-color: var(--primary);
 }
 .theme-switch:checked::after {
-  transform: translateX(18px);
+  transform: translateX(var(--switch-travel, 18px));
   background: white;
 }
 .settings-danger {
@@ -417,13 +417,13 @@
 }
 .currency-select > span {
   position: absolute;
-  left: 11px;
+  inset-inline-start: 11px;
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
 }
 .currency-select select {
-  padding-left: 36px;
+  padding-inline-start: 36px;
   min-height: 42px;
   text-overflow: ellipsis;
 }
@@ -462,12 +462,12 @@
 }
 .period-select svg {
   position: absolute;
-  left: 11px;
+  inset-inline-start: 11px;
   pointer-events: none;
   color: var(--muted);
 }
 .period-select select {
-  padding-left: 34px;
+  padding-inline-start: 34px;
 }
 .report-grid .chart-panel {
   align-self: stretch;
@@ -514,7 +514,7 @@
   font-size: 12px;
   font-weight: 650;
   flex: none;
-  padding-right: 3px;
+  padding-inline-end: 3px;
 }
 
 .custom-checkbox {

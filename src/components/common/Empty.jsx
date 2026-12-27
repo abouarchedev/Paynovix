@@ -1,6 +1,7 @@
+import { translate } from '../../i18n/language.js'
 import { Inbox } from 'lucide-react'
 
-export function Empty({ title = 'Aucune donnée à afficher', text, action }) {
+export function Empty({ title = translate('Aucune donnée à afficher'), text, action }) {
   return (
     <div className="empty-state">
       <span>

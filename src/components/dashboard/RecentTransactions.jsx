@@ -1,3 +1,5 @@
+import { categoryName } from '../../i18n/categoryName.js'
+import { translate } from '../../i18n/language.js'
 import { Fragment, useState } from 'react'
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react'
 import { useFinance } from '../../hooks/useFinance.js'
@@ -27,7 +29,11 @@ export function RecentTransactions({ items }) {
                 <span>
                   <strong>{t.title}</strong>
                   <small>
-                    {[partyName(t) || category?.name, operations[t.operation]?.label, t.time]
+                    {[
+                      partyName(t) || categoryName(category),
+                      translate(operations[t.operation]?.label),
+                      t.time,
+                    ]
                       .filter(Boolean)
                       .join(' · ')}
                   </small>

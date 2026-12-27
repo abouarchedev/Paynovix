@@ -1,28 +1,19 @@
+import { TransactionTable } from '../components/transactions/TransactionTable.jsx'
+import { accountName } from '../i18n/categoryName.js'
+import { translate } from '../i18n/language.js'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import {
-  ChevronLeft,
-  Search,
-  ArrowDownUp,
-  Download,
-  Pencil,
-  Plus,
-  Trash2,
-  ChevronRight,
-  Upload,
-} from 'lucide-react'
+import { ChevronLeft, Search, Download, Plus, ChevronRight, Upload } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance.js'
 import { exportCsv } from '../utils/export.js'
 import { filtered } from '../utils/calculations.js'
-import { dateLabel } from '../utils/dates.js'
-import { money, scale } from '../utils/amounts.js'
-import { typeLabel } from '../data/catalogs.js'
+
 import { Confirm } from '../components/common/Modal.jsx'
 import { Empty } from '../components/common/Empty.jsx'
-import { TransactionIdentity } from '../components/transactions/TransactionIdentity.jsx'
+
 import { CsvImportDialog } from '../components/transactions/CsvImportDialog.jsx'
 import { TransactionDetails } from '../components/transactions/TransactionDetails.jsx'
-import { operations, partyName } from '../data/merchants.js'
+
 import { PageTitle } from '../components/common/PageTitle.jsx'
 import { TransactionFilters } from '../components/transactions/TransactionFilters.jsx'
 
@@ -79,12 +70,12 @@ export default function Transactions() {
   return (
     <>
       <PageTitle
-        title="Transactions"
-        text="Retrouvez et gérez vos revenus et vos dépenses."
+        title={translate('Transactions')}
+        text={translate('Retrouvez et gérez vos revenus et vos dépenses.')}
         actions={
           <>
             <button className="button secondary" onClick={() => setImporting(true)}>
-              <Upload size={17} /> Importer un CSV
+              <Upload size={17} /> {translate('Importer un CSV')}
             </button>
             <button
               className="button secondary"
@@ -99,17 +90,19 @@ export default function Transactions() {
               }
             >
               <Download size={17} />{' '}
-              {selectedRows.length ? 'Exporter la sélection' : 'Exporter le CSV'}
+              {selectedRows.length
+                ? translate('Exporter la sélection')
+                : translate('Exporter le CSV')}
             </button>
             <button className="button primary" onClick={add}>
-              <Plus size={18} /> Ajouter une transaction
+              <Plus size={18} /> {translate('Ajouter une transaction')}
             </button>
           </>
         }
       />
       <section
         className="panel table-panel transaction-panel"
-        aria-label="Historique des transactions"
+        aria-label={translate('Historique des transactions')}
       >
         <TransactionFilters
           categories={data.categories}
@@ -127,176 +120,74 @@ export default function Transactions() {
           <label className="filter-search">
             <Search size={17} />
             <input
-              aria-label="Rechercher"
+              aria-label={translate('Rechercher')}
               value={query}
               onChange={(e) => changeParam('q', e.target.value)}
-              placeholder="Rechercher…"
+              placeholder={translate('Rechercher…')}
             />
           </label>
           <select
-            aria-label="Filtrer par compte"
+            aria-label={translate('Filtrer par compte')}
             value={accountId}
             onChange={(event) => changeParam('compte', event.target.value)}
           >
-            <option value="">Tous les comptes</option>
+            <option value="">{translate('Tous les comptes')}</option>
             {data.accounts.map((account) => (
               <option key={account.id} value={account.id}>
-                {account.name}
+                {accountName(account)}
               </option>
             ))}
           </select>
           {data.cards.length > 0 && (
             <select
-              aria-label="Filtrer par carte"
+              aria-label={translate('Filtrer par carte')}
               value={cardId}
               onChange={(e) => changeParam('carte', e.target.value)}
             >
-              <option value="">Toutes les cartes</option>
+              <option value="">{translate('Toutes les cartes')}</option>
               {data.cards.map((card) => (
                 <option key={card.id} value={card.id}>
                   {card.name}
-                  {card.archived ? ' (archivée)' : ''}
+                  {card.archived ? translate(' (archivée)') : ''}
                 </option>
               ))}
             </select>
           )}
           <select
-            aria-label="Trier les transactions"
+            aria-label={translate('Trier les transactions')}
             value={order}
             onChange={(e) => {
               setOrder(e.target.value)
               setPage(1)
             }}
           >
-            <option value="date-desc">Les plus récentes</option>
-            <option value="date-asc">Les plus anciennes</option>
-            <option value="amount-desc">Montant décroissant</option>
-            <option value="amount-asc">Montant croissant</option>
+            <option value="date-desc">{translate('Les plus récentes')}</option>
+            <option value="date-asc">{translate('Les plus anciennes')}</option>
+            <option value="amount-desc">{translate('Montant décroissant')}</option>
+            <option value="amount-asc">{translate('Montant croissant')}</option>
           </select>
         </TransactionFilters>
         {rows.length ? (
           <div className="table-responsive">
-            <table className="finance-table" role="table">
-              <thead role="rowgroup">
-                <tr role="row">
-                  <th scope="col" role="columnheader" className="transaction-check">
-                    <input
-                      type="checkbox"
-                      aria-label="Sélectionner la page"
-                      checked={allChecked}
-                      onChange={() => checkRows(rows.map((t) => t.id))}
-                    />
-                  </th>
-                  <th scope="col" role="columnheader">
-                    Intitulé
-                  </th>
-                  <th scope="col" role="columnheader">
-                    Catégorie
-                  </th>
-                  <th scope="col" role="columnheader">
-                    Date
-                  </th>
-                  <th scope="col" role="columnheader">
-                    Paiement
-                  </th>
-                  <th scope="col" role="columnheader">
-                    <span className="inline">
-                      Montant <ArrowDownUp size={13} />
-                    </span>
-                  </th>
-                  <th scope="col" role="columnheader">
-                    Type
-                  </th>
-                  <th scope="col" role="columnheader">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody role="rowgroup">
-                {rows.map((t) => {
-                  const category = data.categories.find((c) => c.id === t.category)
-                  return (
-                    <tr key={t.id} role="row">
-                      <td role="cell" className="transaction-check">
-                        <input
-                          type="checkbox"
-                          aria-label={'Sélectionner ' + t.title}
-                          checked={checked.includes(t.id)}
-                          onChange={() => checkRows([t.id])}
-                        />
-                      </td>
-                      <td role="cell" className="transaction-name">
-                        <span className="inline">
-                          <TransactionIdentity transaction={t} category={category} />
-                          <span>
-                            <button
-                              type="button"
-                              className="transaction-link"
-                              onClick={() => setSelected(t.id)}
-                            >
-                              {t.title}
-                            </button>
-                            <small>
-                              {[partyName(t) || t.description, operations[t.operation]?.label]
-                                .filter(Boolean)
-                                .join(' · ')}
-                            </small>
-                          </span>
-                        </span>
-                      </td>
-                      <td role="cell" className="transaction-category">
-                        {category?.name}
-                      </td>
-                      <td role="cell" className="transaction-date">
-                        {dateLabel(t.date)}
-                        {t.time && <small>{t.time}</small>}
-                      </td>
-                      <td role="cell" className="transaction-payment">
-                        {t.payment}
-                      </td>
-                      <td role="cell" className="transaction-amount">
-                        <strong className={t.type}>
-                          {t.type === 'income' ? '+' : '−'}
-                          {format(t.mad)}
-                        </strong>
-                        {!data.settings.hideAmounts && t.currency !== 'MAD' && (
-                          <small>{money(t.amount / scale(t.currency), t.currency)}</small>
-                        )}
-                      </td>
-                      <td role="cell" className="transaction-type">
-                        <span className={'tag ' + t.type}>{typeLabel(t.type)}</span>
-                      </td>
-                      <td role="cell" className="transaction-actions">
-                        <div className="inline">
-                          <button
-                            className="icon-button"
-                            aria-label={'Modifier ' + t.title}
-                            onClick={() => setTransaction(t)}
-                          >
-                            <Pencil size={16} />
-                          </button>
-                          <button
-                            className="icon-button"
-                            aria-label={'Supprimer ' + t.title}
-                            onClick={() => setDeleting(t)}
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+            <TransactionTable
+              allChecked={allChecked}
+              checkRows={checkRows}
+              rows={rows}
+              data={data}
+              checked={checked}
+              setSelected={setSelected}
+              format={format}
+              setTransaction={setTransaction}
+              setDeleting={setDeleting}
+            />
           </div>
         ) : (
           <Empty
-            title="Aucune transaction trouvée"
-            text="Ajustez vos filtres ou ajoutez un mouvement."
+            title={translate('Aucune transaction trouvée')}
+            text={translate('Ajustez vos filtres ou ajoutez un mouvement.')}
             action={
               <button className="button primary" onClick={add}>
-                <Plus size={17} /> Ajouter une transaction
+                <Plus size={17} /> {translate('Ajouter une transaction')}
               </button>
             }
           />
@@ -304,24 +195,27 @@ export default function Transactions() {
         {matches.length > 0 && (
           <div className="pagination-line">
             <span>
-              {(shown - 1) * 10 + 1}–{Math.min(shown * 10, matches.length)} sur {matches.length}{' '}
-              transaction{matches.length > 1 ? 's' : ''}
+              {translate('{start}–{end} sur {count}', {
+                start: (shown - 1) * 10 + 1,
+                end: Math.min(shown * 10, matches.length),
+                count: matches.length,
+              })}
             </span>
-            <nav className="inline" aria-label="Pagination des transactions">
+            <nav className="inline" aria-label={translate('Pagination des transactions')}>
               <button
                 className="icon-button"
-                aria-label="Page précédente"
+                aria-label={translate('Page précédente')}
                 disabled={shown <= 1}
                 onClick={() => setPage(shown - 1)}
               >
                 <ChevronLeft size={18} />
               </button>
               <span>
-                Page {shown} sur {max}
+                {translate('Page')} {shown} {translate('sur')} {max}
               </span>
               <button
                 className="icon-button"
-                aria-label="Page suivante"
+                aria-label={translate('Page suivante')}
                 disabled={shown >= max}
                 onClick={() => setPage(shown + 1)}
               >
@@ -343,7 +237,7 @@ export default function Transactions() {
       )}
       {deleting && (
         <Confirm
-          title="Supprimer la transaction ?"
+          title={translate('Supprimer la transaction ?')}
           text={'Cette action supprimera « ' + deleting.title + ' ».'}
           onClose={() => setDeleting(null)}
           onConfirm={() => {

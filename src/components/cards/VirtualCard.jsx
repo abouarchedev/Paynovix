@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language.js'
 import { Eye, EyeOff, Nfc } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useFinance } from '../../hooks/useFinance.js'
@@ -9,7 +10,8 @@ export function VirtualCard({ card, showBalance = false }) {
   const { user } = useAuth()
   const { data, balance, format, save } = useFinance()
   const selected = card ?? primaryCard(data)
-  if (!selected) return <p className="muted">Ajoutez ou restaurez une carte dans Mes cartes.</p>
+  if (!selected)
+    return <p className="muted">{translate('Ajoutez ou restaurez une carte dans Mes cartes.')}</p>
   const { id, theme, finish, color, hidden, digits, holder, network, support } = selected
   return (
     <div
@@ -27,7 +29,7 @@ export function VirtualCard({ card, showBalance = false }) {
       <div className="virtual-top">
         <Brand compact />
         <span className="virtual-cap">
-          <span className="virtual-label">{support}</span>
+          <span className="virtual-label">{translate(support)}</span>
           <Nfc size={17} aria-hidden="true" />
         </span>
       </div>
@@ -35,7 +37,7 @@ export function VirtualCard({ card, showBalance = false }) {
         <div className="virtual-info">
           {showBalance && (
             <div className="virtual-balance">
-              <small>Solde global partagé</small>
+              <small>{translate('Solde global partagé')}</small>
               <div>
                 <strong>{hidden ? '••••••••' : format(balance)}</strong>
                 <button
@@ -49,7 +51,9 @@ export function VirtualCard({ card, showBalance = false }) {
                       ),
                     }))
                   }
-                  aria-label={hidden ? 'Afficher le solde' : 'Masquer le solde'}
+                  aria-label={
+                    hidden ? translate('Afficher le solde') : translate('Masquer le solde')
+                  }
                 >
                   {hidden ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
@@ -58,10 +62,12 @@ export function VirtualCard({ card, showBalance = false }) {
           )}
           <div className="virtual-details">
             <span className="virtual-number">
-              <span className="visually-hidden">Carte se terminant par {digits}</span>
+              <span className="visually-hidden">
+                {translate('Carte se terminant par')} {digits}
+              </span>
               <span aria-hidden="true">•••• &nbsp; •••• &nbsp; •••• &nbsp; {digits || '0000'}</span>
             </span>
-            <small>{holder || user.name}</small>
+            <small>{holder || (user.demo ? translate(user.name) : user.name)}</small>
           </div>
         </div>
         <div className="card-hardware">

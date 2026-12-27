@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language.js'
 import { useState } from 'react'
 import { Download, ShieldAlert, Upload } from 'lucide-react'
 import { Brand } from '../common/Brand.jsx'
@@ -11,12 +12,13 @@ export function FinanceRecovery({ state, onRestore, onSignOut }) {
     input.value = ''
     if (!file) return
     try {
-      if (file.size > 10_000_000) throw new Error('La sauvegarde dépasse la limite de 10 Mo.')
+      if (file.size > 10_000_000)
+        throw new Error(translate('La sauvegarde dépasse la limite de 10 Mo.'))
       let parsed
       try {
         parsed = JSON.parse(await file.text())
       } catch {
-        throw new Error('La sauvegarde sélectionnée est illisible.')
+        throw new Error(translate('La sauvegarde sélectionnée est illisible.'))
       }
       onRestore(parsed)
     } catch (error) {
@@ -28,12 +30,13 @@ export function FinanceRecovery({ state, onRestore, onSignOut }) {
       <section className="panel compact-panel" aria-labelledby="recovery-title">
         <Brand />
         <h1 id="recovery-title">
-          <ShieldAlert size={24} aria-hidden="true" /> Récupération des données
+          <ShieldAlert size={24} aria-hidden="true" /> {translate('Récupération des données')}
         </h1>
-        <p role="alert">{state.error}</p>
+        <p role="alert">{translate(state.error)}</p>
         <p className="muted">
-          Vous pouvez télécharger les données brutes ou restaurer une sauvegarde JSON valide. La
-          restauration conserve une copie des données d’origine sur cet appareil.
+          {translate(
+            'Vous pouvez télécharger les données brutes ou restaurer une sauvegarde JSON valide. La restauration conserve une copie des données d’origine sur cet appareil.',
+          )}
         </p>
         <div className="settings-actions">
           {state.raw !== null && (
@@ -43,25 +46,25 @@ export function FinanceRecovery({ state, onRestore, onSignOut }) {
                 download('paynovix-donnees-brutes.txt', state.raw, 'text/plain;charset=utf-8')
               }
             >
-              <Download size={17} /> Télécharger les données brutes
+              <Download size={17} /> {translate('Télécharger les données brutes')}
             </button>
           )}
           <label className="button primary file-button">
-            <Upload size={17} /> Restaurer une sauvegarde
+            <Upload size={17} /> {translate('Restaurer une sauvegarde')}
             <input
               type="file"
-              aria-label="Restaurer une sauvegarde"
+              aria-label={translate('Restaurer une sauvegarde')}
               accept=".json,application/json"
               onChange={restore}
             />
           </label>
           <button className="button secondary" onClick={onSignOut}>
-            Se déconnecter
+            {translate('Se déconnecter')}
           </button>
         </div>
         {error && (
           <p role="alert" className="form-error">
-            {error}
+            {translate(error)}
           </p>
         )}
       </section>

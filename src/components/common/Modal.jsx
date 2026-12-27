@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language.js'
 import { useEffect, useId, useRef } from 'react'
 import { X } from 'lucide-react'
 import { useReducedMotion } from '../../hooks/useReducedMotion.js'
@@ -51,7 +52,12 @@ export function Modal({ title, onClose, children, className = '' }) {
       <div className="dialog-body">
         <header>
           <h2 id={headingId}>{title}</h2>
-          <button type="button" className="icon-button" aria-label="Fermer" onClick={dismiss}>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label={translate('Fermer')}
+            onClick={dismiss}
+          >
             <X size={19} />
           </button>
         </header>
@@ -60,13 +66,13 @@ export function Modal({ title, onClose, children, className = '' }) {
     </dialog>
   )
 }
-export function Confirm({ title, text, onClose, onConfirm, label = 'Supprimer' }) {
+export function Confirm({ title, text, onClose, onConfirm, label = translate('Supprimer') }) {
   return (
     <Modal title={title} onClose={onClose}>
       <p className="muted">{text}</p>
       <div className="modal-actions">
         <button className="button secondary" autoFocus onClick={onClose}>
-          Annuler
+          {translate('Annuler')}
         </button>
         <button className="button danger" onClick={onConfirm}>
           {label}

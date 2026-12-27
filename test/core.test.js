@@ -1,3 +1,7 @@
+import { prepareTransaction } from '../src/utils/transactionDraft.js'
+import { addTransactionNotices } from '../src/utils/financeNotices.js'
+import { applyDocumentLanguage, getLanguage, setLanguage, translate } from '../src/i18n/language.js'
+import { categoryName } from '../src/i18n/categoryName.js'
 import { openFinance, restoreFinance } from '../src/services/financeStorage.js'
 import {
   accountBalances,
@@ -594,4 +598,95 @@ test('Un abonnement arrêté ne génère pas de nouvelle échéance et garde ses
   const resumed = { ...state, subscriptions: [{ ...subscription, stoppedOn: null }] }
   assert.throws(() => recordSubscription(resumed, 'sub', '2026-01', '2026-03-01'), /déjà/)
   assert.equal(recordSubscription(resumed, 'sub', '2026-02', '2026-03-01').transactions.length, 1)
+})
+
+test('Langues : sélection, persistance, direction et conservation des libellés personnels', (t) => {
+  const stored = new Map()
+  const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document')
+  const originalStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  Object.defineProperty(globalThis, 'document', {
+    configurable: true,
+    value: { documentElement: {} },
+  })
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { setItem: (key, value) => stored.set(key, value) },
+  })
+  t.after(() => {
+    setLanguage('fr')
+    if (originalDocument) Object.defineProperty(globalThis, 'document', originalDocument)
+    else delete globalThis.document
+    if (originalStorage) Object.defineProperty(globalThis, 'localStorage', originalStorage)
+    else delete globalThis.localStorage
+  })
+
+  applyDocumentLanguage()
+  assert.equal(translate('Solde total'), 'Solde total')
+  setLanguage('ar')
+  assert.equal(document.documentElement.dir, 'rtl')
+  assert.equal(document.documentElement.lang, 'ar-MA')
+  assert.equal(translate('Solde total'), 'الرصيد الإجمالي')
+  assert.equal(stored.get('paynovix.language'), '"ar"')
+  assert.equal(translate('Bonjour, {name} !', { name: 'Lina' }), 'مرحبًا، Lina!')
+  assert.equal(categoryName({ id: 'expense0', name: 'Alimentation' }), 'المواد الغذائية')
+  assert.equal(categoryName({ id: 'expense0', name: 'Courses de Lina' }), 'Courses de Lina')
+  assert.equal(openingBalanceMinor('−120'), NaN)
+  assert.equal(openingBalanceMinor('-١٢٠٫٥٠'), -12050)
+  assert.equal(minor('۱۲٫٣٠'), 1230)
+
+  setLanguage('en')
+  assert.equal(document.documentElement.dir, 'ltr')
+  assert.equal(translate('Solde total'), 'Total balance')
+  setLanguage('unknown')
+  assert.equal(getLanguage(), 'en')
+})
+
+test('Préparation d’une transaction : conserve le taux historique ou utilise le taux manuel', () => {
+  const data = demoData('test', new Date(2026, 11, 13))
+  const item = data.transactions.find((transaction) => transaction.currency === 'EUR')
+  const options = {
+    item,
+    draft: { ...item, amount: '9,99', manual: '' },
+    preserved: true,
+    liveRate: 12,
+    allCategories: data.categories,
+    categories: data.categories.filter((category) => category.type === item.type),
+    transactions: data.transactions,
+    party: 'merchant',
+    userId: item.userId,
+  }
+  const historical = prepareTransaction(options)
+  assert.equal(historical.id, item.id)
+  assert.equal(historical.mad, item.mad)
+  assert.equal(historical.rateDate, item.rateDate)
+  assert.equal(historical.rateSource, item.rateSource)
+
+  const manual = prepareTransaction({ ...options, draft: { ...options.draft, manual: '١٢' } })
+  assert.equal(manual.rateSource, 'manual')
+  assert.equal(manual.rate, 12)
+  assert.equal(manual.mad, 11988)
+  assert.equal(Object.hasOwn(manual, 'manual'), false)
+})
+
+test('Les alertes budget sont enregistrées dans l’ordre et ne se répètent pas au même seuil', () => {
+  const previous = {
+    ...initialData(),
+    budgets: [{ id: 'budget', category: '', amount: 10000 }],
+  }
+  const now = new Date()
+  const date = String(now.getFullYear()) + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-01'
+  const changed = { ...previous, transactions: [{ date, type: 'expense', mad: 8500 }] }
+
+  const first = addTransactionNotices(previous, changed, 'Transaction ajoutée.')
+  assert.equal(first.warnings.length, 1)
+  assert.equal(first.data.notices[0].text, 'Budget global · Au moins 80 % du budget utilisé')
+  assert.equal(first.data.notices[1].text, 'Transaction ajoutée.')
+
+  const second = addTransactionNotices(
+    first.data,
+    { ...first.data, transactions: [...changed.transactions] },
+    'Transaction modifiée.',
+  )
+  assert.deepEqual(second.warnings, [])
+  assert.equal(second.data.notices[0].text, 'Transaction modifiée.')
 })

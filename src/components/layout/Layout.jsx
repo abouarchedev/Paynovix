@@ -1,11 +1,12 @@
+import { translate } from '../../i18n/language.js'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { ToastContainer, toast } from 'react-toastify'
-import { CalendarDays, Menu, MoonStar, Search, Sun, X } from 'lucide-react'
+import { Menu, MoonStar, Search, Sun, X } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useFinance } from '../../hooks/useFinance.js'
 import { read, write } from '../../services/storageService.js'
-import { dateLabel, day } from '../../utils/dates.js'
+import { LanguageSelect } from '../common/LanguageSelect.jsx'
 import { IconButton } from '../common/IconButton.jsx'
 import { TransactionEditor } from '../transactions/TransactionEditor.jsx'
 import { Sidebar } from './Sidebar.jsx'
@@ -13,12 +14,13 @@ import { UserDropdown } from './UserDropdown.jsx'
 import { NotificationDropdown } from './NotificationDropdown.jsx'
 import { SearchCommand } from './SearchCommand.jsx'
 import { navigation } from './navigation.js'
+import { LocalClock } from './LocalClock.jsx'
 
 function ToastClose({ closeToast }) {
   return (
     <IconButton
       icon={X}
-      label="Fermer la notification"
+      label={translate('Fermer la notification')}
       size={16}
       className="toast-dismiss"
       onClick={(event) => {
@@ -47,7 +49,9 @@ export default function Layout() {
   const [search, setSearch] = useState(false)
   const sidebar = useRef(null)
   const menuButton = useRef(null)
-  const title = navigation.find((item) => item.path === pathname)?.label || 'Page introuvable'
+  const title = translate(
+    navigation.find((item) => item.path === pathname)?.label || 'Page introuvable',
+  )
   const theme = data.settings.theme
 
   useEffect(() => {
@@ -91,7 +95,7 @@ export default function Layout() {
     try {
       write('paynovix.sidebar', !collapsed)
     } catch (error) {
-      toast.error(error.message)
+      toast.error(translate(error.message))
     }
   }
   function navigationKeys(event) {
@@ -120,7 +124,7 @@ export default function Layout() {
   return (
     <div className={'app-shell' + (collapsed ? ' collapsed' : '')} onKeyDown={navigationKeys}>
       <a className="skip-link" href="#main" inert={mobile || undefined}>
-        Aller au contenu
+        {translate('Aller au contenu')}
       </a>
       <div
         aria-hidden="true"
@@ -142,7 +146,7 @@ export default function Layout() {
           <div className="topbar-title">
             <IconButton
               icon={Menu}
-              label="Ouvrir le menu"
+              label={translate('Ouvrir le menu')}
               className="mobile-menu"
               ref={menuButton}
               aria-controls="paynovix-navigation"
@@ -151,31 +155,31 @@ export default function Layout() {
             />
             <span>{title}</span>
           </div>
+          <LocalClock />
           <div className="topbar-actions">
             <button
               type="button"
               className="global-search"
-              aria-label="Ouvrir la recherche"
+              aria-label={translate('Ouvrir la recherche')}
               aria-keyshortcuts="Control+K Meta+K"
               aria-haspopup="dialog"
               onClick={() => setSearch(true)}
             >
               <Search size={17} strokeWidth={1.75} aria-hidden="true" />
-              <span>Rechercher…</span>
+              <span>{translate('Rechercher…')}</span>
               <kbd className="search-key" aria-hidden="true">
                 Ctrl K
               </kbd>
             </button>
-            {pathname !== '/' && (
-              <span className="top-date">
-                <CalendarDays size={15} strokeWidth={1.75} aria-hidden="true" />
-                {dateLabel(day(), { day: 'numeric', month: 'short', year: 'numeric' })}
-              </span>
-            )}
+            <LanguageSelect compact />
             <IconButton
               icon={theme === 'light' ? MoonStar : Sun}
               className="theme-button"
-              label={theme === 'light' ? 'Activer le mode sombre' : 'Activer le mode clair'}
+              label={
+                theme === 'light'
+                  ? translate('Activer le mode sombre')
+                  : translate('Activer le mode clair')
+              }
               onClick={() => settingsChange({ theme: theme === 'light' ? 'dark' : 'light' })}
             />
             <NotificationDropdown notices={notices} />
@@ -185,19 +189,23 @@ export default function Layout() {
         <main className="main-content" id="main" tabIndex={-1}>
           {lastRemoval && (
             <div className="undo-toast panel">
-              <span role="status">Suppression effectuée.</span>
+              <span role="status">{translate('Suppression effectuée.')}</span>
               <div className="settings-actions">
                 <button type="button" className="button secondary" onClick={undoRemoval}>
-                  Annuler la suppression
+                  {translate('Annuler la suppression')}
                 </button>
-                <IconButton icon={X} label="Fermer l’annulation" onClick={dismissRemoval} />
+                <IconButton
+                  icon={X}
+                  label={translate('Fermer l’annulation')}
+                  onClick={dismissRemoval}
+                />
               </div>
             </div>
           )}
           <Suspense
             fallback={
               <p className="muted" role="status">
-                Chargement de la page…
+                {translate('Chargement de la page…')}
               </p>
             }
           >
@@ -220,6 +228,7 @@ export default function Layout() {
       )}
       <ToastContainer
         theme={theme}
+        rtl={document.documentElement.dir === 'rtl'}
         position="bottom-right"
         autoClose={3000}
         pauseOnFocusLoss={false}

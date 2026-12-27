@@ -1,3 +1,5 @@
+import { categoryName } from '../i18n/categoryName.js'
+import { translate } from '../i18n/language.js'
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance.js'
@@ -31,7 +33,7 @@ export default function Budgets() {
     const budgetMonth = fields.get('scope') === 'month' ? month : ''
     const amount = minor(fields.get('amount'))
     if (!integer(amount)) {
-      setError('Saisissez un montant positif avec deux décimales au maximum.')
+      setError(translate('Saisissez un montant positif avec deux décimales au maximum.'))
       return
     }
     if (
@@ -39,7 +41,7 @@ export default function Budgets() {
         (b) => b.category === category && (b.month || '') === budgetMonth && b.id !== editor.id,
       )
     ) {
-      setError('Un budget existe déjà pour ce périmètre.')
+      setError(translate('Un budget existe déjà pour ce périmètre.'))
       return
     }
     const entry = { id: editor.id || crypto.randomUUID(), category, amount, month: budgetMonth }
@@ -59,16 +61,18 @@ export default function Budgets() {
   return (
     <>
       <PageTitle
-        title="Budgets"
-        text="Pilotez vos enveloppes mensuelles et les exceptions propres à chaque mois."
+        title={translate('Budgets')}
+        text={translate(
+          'Pilotez vos enveloppes mensuelles et les exceptions propres à chaque mois.',
+        )}
         actions={
           <button className="button primary" onClick={() => edit({ category: '' })}>
-            <Plus size={18} /> Ajouter un budget
+            <Plus size={18} /> {translate('Ajouter un budget')}
           </button>
         }
       />
       <div className="panel compact-panel month-selector">
-        <MonthField label="Mois du budget" value={month} onChange={setMonth} />
+        <MonthField label={translate('Mois du budget')} value={month} onChange={setMonth} />
       </div>
       {rows.length ? (
         <div className="tile-grid">
@@ -77,13 +81,13 @@ export default function Budgets() {
               <div className="panel-title">
                 <div>
                   <h2>{b.name}</h2>
-                  <p>{b.month ? 'Budget de ce mois' : 'Budget récurrent'}</p>
+                  <p>{b.month ? translate('Budget de ce mois') : translate('Budget récurrent')}</p>
                 </div>
                 <RowActions name={b.name} edit={() => edit(b)} remove={() => setDeleting(b)} />
               </div>
               <BudgetProgress budget={b} />
               <div className="budget-remaining">
-                <span>Montant restant</span>
+                <span>{translate('Montant restant')}</span>
                 <strong
                   className={!data.settings.hideAmounts && b.amount < b.spent ? 'expense' : ''}
                 >
@@ -96,41 +100,44 @@ export default function Budgets() {
       ) : (
         <section className="panel">
           <Empty
-            title="Aucun budget défini"
-            text="Créez un budget global ou un budget par catégorie."
+            title={translate('Aucun budget défini')}
+            text={translate('Créez un budget global ou un budget par catégorie.')}
             action={
               <button className="button primary" onClick={() => edit({ category: '' })}>
-                <Plus size={17} /> Ajouter un budget
+                <Plus size={17} /> {translate('Ajouter un budget')}
               </button>
             }
           />
         </section>
       )}
       {editor && (
-        <Modal title={editor.id ? 'Modifier le budget' : 'Ajouter un budget'} onClose={close}>
+        <Modal
+          title={editor.id ? translate('Modifier le budget') : translate('Ajouter un budget')}
+          onClose={close}
+        >
           <form className="form-grid" onSubmit={submit}>
-            <Field label="Périmètre" wide>
+            <Field label={translate('Périmètre')} wide>
               <select name="category" defaultValue={editor.category}>
-                <option value="">Budget global</option>
+                <option value="">{translate('Budget global')}</option>
                 {data.categories
                   .filter((c) => c.type === 'expense')
                   .map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.name}
+                      {categoryName(c)}
                     </option>
                   ))}
               </select>
             </Field>
-            <Field label="Application du budget" wide>
+            <Field label={translate('Application du budget')} wide>
               <select
                 name="scope"
                 defaultValue={editor.id && !editor.month ? 'recurring' : 'month'}
               >
-                <option value="month">Mois sélectionné</option>
-                <option value="recurring">Tous les mois</option>
+                <option value="month">{translate('Mois sélectionné')}</option>
+                <option value="recurring">{translate('Tous les mois')}</option>
               </select>
             </Field>
-            <Field label="Montant mensuel en MAD" wide>
+            <Field label={translate('Montant mensuel en MAD')} wide>
               <input
                 required
                 name="amount"
@@ -141,7 +148,7 @@ export default function Budgets() {
             </Field>
             {error && (
               <p role="alert" className="wide form-error">
-                {error}
+                {translate(error)}
               </p>
             )}
             <EditorActions onClose={close} />
@@ -150,8 +157,8 @@ export default function Budgets() {
       )}
       {deleting && (
         <Confirm
-          title="Supprimer le budget ?"
-          text={'Le budget « ' + deleting.name + ' » sera supprimé.'}
+          title={translate('Supprimer le budget ?')}
+          text={translate('Le budget « {name} » sera supprimé.', { name: deleting.name })}
           onClose={() => setDeleting(null)}
           onConfirm={() => {
             if (removeWithUndo('budgets', deleting.id, 'Budget supprimé.')) setDeleting(null)

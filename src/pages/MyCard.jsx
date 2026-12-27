@@ -1,3 +1,4 @@
+import { translate } from '../i18n/language.js'
 import { useState } from 'react'
 import { Archive, CreditCard, Pencil, Plus, Star, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -30,23 +31,25 @@ export default function MyCard() {
   return (
     <>
       <PageTitle
-        title="Mes cartes"
-        text="Organisez vos transactions avec des cartes fictives."
+        title={translate('Mes cartes')}
+        text={translate('Organisez vos transactions avec des cartes fictives.')}
         actions={
           <button
             className="button primary"
             onClick={() => setDraft(makeCard(crypto.randomUUID(), { name: '' }))}
           >
-            <Plus size={17} /> Ajouter une carte
+            <Plus size={17} /> {translate('Ajouter une carte')}
           </button>
         }
       />
       <section className="panel card-summary">
         <CreditCard size={23} aria-hidden="true" />
         <div>
-          <h2>Solde global partagé</h2>
+          <h2>{translate('Solde global partagé')}</h2>
           <p className="muted">
-            Toutes les cartes utilisent le même solde Paynovix. Elles ne permettent aucun paiement.
+            {translate(
+              'Toutes les cartes utilisent le même solde Paynovix. Elles ne permettent aucun paiement.',
+            )}
           </p>
         </div>
         <strong>{primary?.hidden ? '••••••••' : format(balance)}</strong>
@@ -61,27 +64,31 @@ export default function MyCard() {
                 <div>
                   <h2>{card.name}</h2>
                   <small className="muted">
-                    {card.type === card.support ? card.type : card.type + ' · ' + card.support}
+                    {card.type === card.support
+                      ? translate(card.type)
+                      : translate(card.type) + ' · ' + translate(card.support)}
                   </small>
                 </div>
                 {(card.archived || isPrimary) && (
-                  <span className="badge-soft">{card.archived ? 'Archivée' : 'Principale'}</span>
+                  <span className="badge-soft">
+                    {card.archived ? translate('Archivée') : translate('Principale')}
+                  </span>
                 )}
               </div>
               <VirtualCard card={card} />
               <Link className="text-link" to={'/transactions?carte=' + encodeURIComponent(card.id)}>
-                {count} {count === 1 ? 'transaction' : 'transactions'}
+                {translate('Transactions : {count}', { count })}
               </Link>
               <div className="collection-actions">
                 <button className="button secondary" onClick={() => setDraft(card)}>
-                  <Pencil size={15} /> Modifier
+                  <Pencil size={15} /> {translate('Modifier')}
                 </button>
                 {card.archived ? (
                   <button
                     className="button secondary"
                     onClick={() => change(card.id, 'restore', 'Carte restaurée.')}
                   >
-                    Restaurer
+                    {translate('Restaurer')}
                   </button>
                 ) : (
                   <>
@@ -89,14 +96,14 @@ export default function MyCard() {
                       className="button secondary"
                       onClick={() => change(card.id, 'archive', 'Carte archivée.')}
                     >
-                      <Archive size={15} /> Archiver
+                      <Archive size={15} /> {translate('Archiver')}
                     </button>
                     {!isPrimary && (
                       <button
                         className="button secondary"
                         onClick={() => change(card.id, 'primary', 'Carte principale mise à jour.')}
                       >
-                        <Star size={15} /> Définir comme principale
+                        <Star size={15} /> {translate('Définir comme principale')}
                       </button>
                     )}
                   </>
@@ -104,8 +111,8 @@ export default function MyCard() {
                 {!count && (
                   <button
                     className="icon-button"
-                    aria-label={'Supprimer ' + card.name}
-                    title="Supprimer"
+                    aria-label={translate('Supprimer ') + card.name}
+                    title={translate('Supprimer')}
                     onClick={() => setRemoving(card)}
                   >
                     <Trash2 size={16} />
@@ -118,14 +125,16 @@ export default function MyCard() {
       </div>
       {!data.cards.length && (
         <p className="panel muted">
-          Vous n’avez encore aucune carte. Ajoutez une carte fictive pour associer vos paiements.
+          {translate(
+            'Vous n’avez encore aucune carte. Ajoutez une carte fictive pour associer vos paiements.',
+          )}
         </p>
       )}
       {draft && <CardEditor card={draft} onClose={() => setDraft(null)} onSave={saveCard} />}
       {removing && (
         <Confirm
-          title="Supprimer cette carte ?"
-          text={removing.name + ' sera supprimée.'}
+          title={translate('Supprimer cette carte ?')}
+          text={translate('La carte « {name} » sera supprimée.', { name: removing.name })}
           onClose={() => setRemoving(null)}
           onConfirm={() => {
             if (change(removing.id, 'delete', 'Carte supprimée.')) setRemoving(null)

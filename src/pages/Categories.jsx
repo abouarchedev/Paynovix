@@ -1,9 +1,11 @@
+import { categoryName } from '../i18n/categoryName.js'
+import { translate } from '../i18n/language.js'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { Plus } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance.js'
-import { colors, icons, typeLabel } from '../data/catalogs.js'
+import { colors, icons } from '../data/catalogs.js'
 import { PageTitle } from '../components/common/PageTitle.jsx'
 import { Empty } from '../components/common/Empty.jsx'
 import { RowActions } from '../components/common/RowActions.jsx'
@@ -57,7 +59,7 @@ export default function Categories() {
           c.name.toLocaleLowerCase('fr-MA') === name.toLocaleLowerCase('fr-MA'),
       )
     ) {
-      setError('Saisissez un nom de catégorie unique pour ce type.')
+      setError(translate('Saisissez un nom de catégorie unique pour ce type.'))
       return
     }
     const entry = {
@@ -85,7 +87,9 @@ export default function Categories() {
   function remove(c) {
     if (used(c.id)) {
       toast.error(
-        'Réaffectez les transactions, budgets et abonnements associés avant de supprimer cette catégorie.',
+        translate(
+          'Réaffectez les transactions, budgets et abonnements associés avant de supprimer cette catégorie.',
+        ),
       )
       return
     }
@@ -94,18 +98,18 @@ export default function Categories() {
   return (
     <>
       <PageTitle
-        title="Catégories"
-        text="Organisez vos mouvements selon vos habitudes."
+        title={translate('Catégories')}
+        text={translate('Organisez vos mouvements selon vos habitudes.')}
         actions={
           <button
             className="button primary"
             onClick={() => open({ type: tab, icon: 'wallet', color: colors[0] })}
           >
-            <Plus size={18} /> Ajouter une catégorie
+            <Plus size={18} /> {translate('Ajouter une catégorie')}
           </button>
         }
       />
-      <div className="tabs" aria-label="Types de catégories">
+      <div className="tabs" aria-label={translate('Types de catégories')}>
         {['expense', 'income'].map((type) => (
           <button
             className={tab === type ? 'active' : ''}
@@ -113,7 +117,7 @@ export default function Categories() {
             key={type}
             onClick={() => setTab(type)}
           >
-            {typeLabel(type)}s
+            {translate(type === 'income' ? 'Revenus' : 'Dépenses')}
           </button>
         ))}
       </div>
@@ -131,10 +135,8 @@ export default function Categories() {
                 <div className="inline">
                   <CategoryIcon category={c} />
                   <div>
-                    <h2>{c.name}</h2>
-                    <small>
-                      {entries.length} transaction{entries.length !== 1 ? 's' : ''}
-                    </small>
+                    <h2>{categoryName(c)}</h2>
+                    <small>{translate('Transactions : {count}', { count: entries.length })}</small>
                   </div>
                 </div>
                 <div className="category-total">
@@ -152,32 +154,34 @@ export default function Categories() {
       </div>
       {!data.categories.some((c) => c.type === tab) && (
         <section className="panel">
-          <Empty title="Aucune catégorie de ce type" />
+          <Empty title={translate('Aucune catégorie de ce type')} />
         </section>
       )}
       {editor && (
         <Modal
-          title={editor.id ? 'Modifier la catégorie' : 'Ajouter une catégorie'}
+          title={
+            editor.id ? translate('Modifier la catégorie') : translate('Ajouter une catégorie')
+          }
           onClose={close}
         >
           <form className="form-grid" onSubmit={submit}>
-            <Field label="Nom de la catégorie" wide>
+            <Field label={translate('Nom de la catégorie')} wide>
               <input required maxLength={50} name="name" defaultValue={editor.name} />
             </Field>
-            <Field label="Type">
+            <Field label={translate('Type')}>
               <select
                 name="type"
                 defaultValue={editor.type}
                 disabled={editor.id && used(editor.id)}
               >
-                <option value="expense">Dépense</option>
-                <option value="income">Revenu</option>
+                <option value="expense">{translate('Dépense')}</option>
+                <option value="income">{translate('Revenu')}</option>
               </select>
               {editor.id && used(editor.id) && (
                 <input type="hidden" name="type" value={editor.type} />
               )}
             </Field>
-            <Field label="Icône">
+            <Field label={translate('Icône')}>
               <select name="icon" defaultValue={editor.icon}>
                 {icons.map((icon, i) => (
                   <option key={icon} value={icon}>
@@ -186,12 +190,12 @@ export default function Categories() {
                 ))}
               </select>
             </Field>
-            <Field label="Couleur">
+            <Field label={translate('Couleur')}>
               <input name="color" type="color" defaultValue={editor.color} />
             </Field>
             {error && (
               <p role="alert" className="wide form-error">
-                {error}
+                {translate(error)}
               </p>
             )}
             <EditorActions onClose={close} />
@@ -200,8 +204,8 @@ export default function Categories() {
       )}
       {deleting && (
         <Confirm
-          title="Supprimer la catégorie ?"
-          text={'La catégorie « ' + deleting.name + ' » sera supprimée.'}
+          title={translate('Supprimer la catégorie ?')}
+          text={translate('La catégorie « {name} » sera supprimée.', { name: deleting.name })}
           onClose={() => setDeleting(null)}
           onConfirm={() => {
             if (
@@ -211,7 +215,7 @@ export default function Categories() {
                   d.budgets.some((b) => b.category === deleting.id) ||
                   d.subscriptions.some((s) => s.category === deleting.id)
                 )
-                  throw new Error('Cette catégorie est utilisée.')
+                  throw new Error(translate('Cette catégorie est utilisée.'))
                 return { ...d, categories: d.categories.filter((c) => c.id !== deleting.id) }
               })
             )

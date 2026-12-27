@@ -1,3 +1,5 @@
+import { categoryName } from '../../i18n/categoryName.js'
+import { translate } from '../../i18n/language.js'
 import { useState } from 'react'
 import { useFinance } from '../../hooks/useFinance.js'
 import { minor, integer } from '../../utils/amounts.js'
@@ -13,14 +15,14 @@ export function PlanningEditor({ collection, item, onClose }) {
     const fields = new FormData(event.currentTarget)
     const name = fields.get('name').trim()
     if (!name) {
-      setError('Saisissez un nom.')
+      setError(translate('Saisissez un nom.'))
       return
     }
     let changes = { name }
     if (!isAccount) {
       const amount = minor(fields.get('amount'))
       if (!integer(amount)) {
-        setError('Saisissez un montant positif en MAD.')
+        setError(translate('Saisissez un montant positif en MAD.'))
         return
       }
       changes = {
@@ -35,7 +37,7 @@ export function PlanningEditor({ collection, item, onClose }) {
     if (
       save((current) => {
         if (!current[collection].some((row) => row.id === item.id))
-          throw new Error('Cet élément a été supprimé.')
+          throw new Error(translate('Cet élément a été supprimé.'))
         return {
           ...current,
           [collection]: current[collection].map((row) =>
@@ -47,22 +49,25 @@ export function PlanningEditor({ collection, item, onClose }) {
       onClose()
   }
   return (
-    <Modal title={isAccount ? 'Modifier le compte' : 'Modifier l’abonnement'} onClose={onClose}>
+    <Modal
+      title={isAccount ? translate('Modifier le compte') : translate('Modifier l’abonnement')}
+      onClose={onClose}
+    >
       <form className="form-grid" onSubmit={submit}>
         {error && (
           <p className="form-error wide" role="alert">
             {error}
           </p>
         )}
-        <Field label="Nom" wide>
+        <Field label={translate('Nom')} wide>
           <input name="name" required maxLength={isAccount ? 60 : 100} defaultValue={item.name} />
         </Field>
         {!isAccount && (
           <>
-            <Field label="Montant en MAD">
+            <Field label={translate('Montant en MAD')}>
               <input name="amount" inputMode="decimal" required defaultValue={item.amount / 100} />
             </Field>
-            <Field label="Jour du mois">
+            <Field label={translate('Jour du mois')}>
               <input
                 type="number"
                 name="dueDay"
@@ -72,21 +77,21 @@ export function PlanningEditor({ collection, item, onClose }) {
                 defaultValue={item.dueDay}
               />
             </Field>
-            <Field label="Date de début">
+            <Field label={translate('Date de début')}>
               <input type="date" name="start" required defaultValue={item.start} />
             </Field>
-            <Field label="Catégorie">
+            <Field label={translate('Catégorie')}>
               <select name="category" defaultValue={item.category}>
                 {data.categories
                   .filter((c) => c.type === 'expense')
                   .map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.name}
+                      {categoryName(c)}
                     </option>
                   ))}
               </select>
             </Field>
-            <Field label="Compte">
+            <Field label={translate('Compte')}>
               <select name="account" defaultValue={item.accountId}>
                 {data.accounts.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -95,7 +100,9 @@ export function PlanningEditor({ collection, item, onClose }) {
                 ))}
               </select>
             </Field>
-            <p className="muted wide">Les échéances déjà enregistrées restent inchangées.</p>
+            <p className="muted wide">
+              {translate('Les échéances déjà enregistrées restent inchangées.')}
+            </p>
           </>
         )}
         <EditorActions onClose={onClose} />

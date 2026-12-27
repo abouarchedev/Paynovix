@@ -1,3 +1,4 @@
+import { translate } from './i18n/language.js'
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 const Layout = lazy(() => import('./components/layout/Layout.jsx'))
@@ -35,7 +36,7 @@ export default function App() {
         <Suspense
           fallback={
             <main className="route-loading" role="status">
-              Chargement de Paynovix…
+              {translate('Chargement de Paynovix…')}
             </main>
           }
         >

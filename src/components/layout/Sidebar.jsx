@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language.js'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, NavLink } from 'react-router-dom'
@@ -11,7 +12,9 @@ function tooltipPosition(element) {
   const bounds = element.getBoundingClientRect()
   const top = bounds.top + bounds.height / 2
   const clip = element.closest('.sidebar-scroll')?.getBoundingClientRect()
-  return { left: bounds.right + 12, top, visible: !clip || (top >= clip.top && top <= clip.bottom) }
+  const rtl = document.documentElement.dir === 'rtl'
+  const insetInlineStart = rtl ? window.innerWidth - bounds.left + 12 : bounds.right + 12
+  return { insetInlineStart, top, visible: !clip || (top >= clip.top && top <= clip.bottom) }
 }
 
 export function Sidebar({
@@ -64,19 +67,19 @@ export function Sidebar({
       id="paynovix-navigation"
       ref={sidebarRef}
       className={'sidebar' + (mobile ? ' mobile-open' : '')}
-      aria-label="Navigation Paynovix"
+      aria-label={translate('Navigation Paynovix')}
     >
       <header className="side-brand">
-        <Link to="/" aria-label="Paynovix, accueil" onClick={activate}>
+        <Link to="/" aria-label={translate('Paynovix, accueil')} onClick={activate}>
           <Brand />
         </Link>
         <IconButton
           icon={collapsed ? PanelLeftOpen : PanelLeftClose}
-          label={collapsed ? 'Développer le menu' : 'Réduire le menu'}
+          label={collapsed ? translate('Développer le menu') : translate('Réduire le menu')}
           className="collapse-button"
           aria-controls="sidebar-links"
           aria-expanded={!collapsed}
-          {...tooltipEvents('Développer le menu')}
+          {...tooltipEvents(translate('Développer le menu'))}
           onClick={() => {
             hideHint()
             collapse()
@@ -84,7 +87,7 @@ export function Sidebar({
         />
         <IconButton
           icon={X}
-          label="Fermer le menu"
+          label={translate('Fermer le menu')}
           className="mobile-close"
           onClick={closeMobile}
         />
@@ -92,7 +95,7 @@ export function Sidebar({
       <nav
         className="sidebar-scroll"
         id="sidebar-links"
-        aria-label="Navigation principale"
+        aria-label={translate('Navigation principale')}
         tabIndex={0}
         onScroll={followScroll}
         onKeyDown={(event) => {
@@ -101,19 +104,19 @@ export function Sidebar({
       >
         {navigationGroups.map(({ label, items }) => (
           <div className="sidebar-group" key={label}>
-            <div className="nav-group">{label}</div>
+            <div className="nav-group">{translate(label)}</div>
             {items.map(({ path, label, icon: Icon }) => (
               <NavLink
                 className="side-link"
                 key={path}
                 to={path}
                 end={path === '/'}
-                aria-label={label}
+                aria-label={translate(label)}
                 onClick={activate}
-                {...tooltipEvents(label)}
+                {...tooltipEvents(translate(label))}
               >
                 <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
-                <span className="side-link-label">{label}</span>
+                <span className="side-link-label">{translate(label)}</span>
               </NavLink>
             ))}
           </div>
@@ -122,7 +125,7 @@ export function Sidebar({
       <footer className="sidebar-footer">
         {demo && !user.demo && (
           <span className="sidebar-demo">
-            <i /> Données de démonstration
+            <i /> {translate('Données de démonstration')}
           </span>
         )}
         <UserDropdown
@@ -131,14 +134,14 @@ export function Sidebar({
           placement="sidebar"
           onNavigate={activate}
           onOpen={hideHint}
-          tooltipEvents={tooltipEvents('Menu du compte')}
+          tooltipEvents={tooltipEvents(translate('Menu du compte'))}
         />
         <IconButton
           icon={LogOut}
-          label="Déconnexion"
+          label={translate('Déconnexion')}
           className="side-signout"
           onClick={signOut}
-          {...tooltipEvents('Déconnexion')}
+          {...tooltipEvents(translate('Déconnexion'))}
         />
       </footer>
       {hint?.visible &&
@@ -147,7 +150,7 @@ export function Sidebar({
         createPortal(
           <span
             className="sidebar-tooltip"
-            style={{ left: hint.left, top: hint.top }}
+            style={{ insetInlineStart: hint.insetInlineStart, top: hint.top }}
             aria-hidden="true"
           >
             {hint.label}

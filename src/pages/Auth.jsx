@@ -1,3 +1,4 @@
+import { translate } from '../i18n/language.js'
 import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import {
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth.js'
 import { login, openDemo, readUserRegistryRaw, register } from '../services/authService.js'
+import { LanguageSelect } from '../components/common/LanguageSelect.jsx'
 import { Brand } from '../components/common/Brand.jsx'
 import { Checkbox } from '../components/common/Checkbox.jsx'
 import { IconButton } from '../components/common/IconButton.jsx'
@@ -40,7 +42,7 @@ export default function AuthPage({ signup = false }) {
     try {
       const password = values.get('password')
       if (signup && password !== values.get('confirmation'))
-        throw new Error('Les mots de passe doivent correspondre.')
+        throw new Error(translate('Les mots de passe doivent correspondre.'))
       const next = signup
         ? await register(
             values.get('name'),
@@ -62,25 +64,32 @@ export default function AuthPage({ signup = false }) {
         <div className="auth-form">
           <div className="auth-form-top">
             <Brand />
-            <IconButton
-              className="auth-theme"
-              icon={tone === 'dark' ? Sun : MoonStar}
-              label={tone === 'dark' ? 'Activer le mode clair' : 'Activer le mode sombre'}
-              onClick={() => setTone(tone === 'dark' ? 'light' : 'dark')}
-            />
+            <div className="auth-options">
+              <LanguageSelect />
+              <IconButton
+                className="auth-theme"
+                icon={tone === 'dark' ? Sun : MoonStar}
+                label={
+                  tone === 'dark'
+                    ? translate('Activer le mode clair')
+                    : translate('Activer le mode sombre')
+                }
+                onClick={() => setTone(tone === 'dark' ? 'light' : 'dark')}
+              />
+            </div>
           </div>
           <header className="auth-heading">
-            <h1>{signup ? 'Créer un compte' : 'Bienvenue sur Paynovix'}</h1>
+            <h1>{signup ? translate('Créer un compte') : translate('Bienvenue sur Paynovix')}</h1>
             <p>
               {signup
-                ? 'Commencez à suivre vos finances personnelles.'
-                : 'Retrouvez vos dépenses, vos revenus et vos budgets.'}
+                ? translate('Commencez à suivre vos finances personnelles.')
+                : translate('Retrouvez vos dépenses, vos revenus et vos budgets.')}
             </p>
           </header>
           {registryError && (
             <div className="auth-registry-error">
               <p role="alert" className="form-error">
-                {registryError}
+                {translate(registryError)}
               </p>
               <button
                 className="button secondary"
@@ -88,33 +97,35 @@ export default function AuthPage({ signup = false }) {
                   try {
                     const raw = readUserRegistryRaw()
                     if (raw !== null) download('paynovix-registre-local.txt', raw, 'text/plain')
-                    else setError('Aucun registre local disponible.')
+                    else setError(translate('Aucun registre local disponible.'))
                   } catch {
-                    setError('Le navigateur empêche le téléchargement du registre.')
+                    setError(translate('Le navigateur empêche le téléchargement du registre.'))
                   }
                 }}
               >
-                Télécharger le registre brut
+                {translate('Télécharger le registre brut')}
               </button>
               <p className="muted">
-                Ce fichier contient les empreintes des mots de passe. Conservez-le en privé.
+                {translate(
+                  'Ce fichier contient les empreintes des mots de passe. Conservez-le en privé.',
+                )}
               </p>
             </div>
           )}
           <form onSubmit={submit} aria-busy={busy}>
             {signup && (
-              <Field label="Nom complet">
+              <Field label={translate('Nom complet')}>
                 <input
                   name="name"
                   required
                   minLength={2}
                   maxLength={70}
                   autoComplete="name"
-                  placeholder="Votre nom complet"
+                  placeholder={translate('Votre nom complet')}
                 />
               </Field>
             )}
-            <Field label="Adresse e-mail">
+            <Field label={translate('Adresse e-mail')}>
               <span className="auth-input">
                 <Mail size={17} strokeWidth={1.75} aria-hidden="true" />
                 <input
@@ -128,7 +139,7 @@ export default function AuthPage({ signup = false }) {
               </span>
             </Field>
             <div className="field">
-              <label htmlFor="auth-password">Mot de passe</label>
+              <label htmlFor="auth-password">{translate('Mot de passe')}</label>
               <span className="password-input auth-input">
                 <LockKeyhole size={17} strokeWidth={1.75} aria-hidden="true" />
                 <input
@@ -140,14 +151,20 @@ export default function AuthPage({ signup = false }) {
                   autoComplete={signup ? 'new-password' : 'current-password'}
                   required
                   placeholder={
-                    signup ? '8 caractères, une lettre et un chiffre' : 'Votre mot de passe'
+                    signup
+                      ? translate('8 caractères, une lettre et un chiffre')
+                      : translate('Votre mot de passe')
                   }
                 />
                 <button
                   type="button"
                   className="icon-button"
                   aria-controls={signup ? 'auth-password auth-confirmation' : 'auth-password'}
-                  aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                  aria-label={
+                    visible
+                      ? translate('Masquer le mot de passe')
+                      : translate('Afficher le mot de passe')
+                  }
                   onClick={() => setVisible(!visible)}
                 >
                   {visible ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -155,7 +172,7 @@ export default function AuthPage({ signup = false }) {
               </span>
             </div>
             {signup ? (
-              <Field label="Confirmer le mot de passe">
+              <Field label={translate('Confirmer le mot de passe')}>
                 <input
                   id="auth-confirmation"
                   name="confirmation"
@@ -166,17 +183,21 @@ export default function AuthPage({ signup = false }) {
                 />
               </Field>
             ) : (
-              <Checkbox name="remember">Se souvenir de moi</Checkbox>
+              <Checkbox name="remember">{translate('Se souvenir de moi')}</Checkbox>
             )}
             {signup && <OpeningBalanceField />}
             {error && (
               <p id="auth-error" role="alert" className="form-error">
                 <CircleAlert size={16} aria-hidden="true" />
-                <span>{error}</span>
+                <span>{translate(error)}</span>
               </p>
             )}
             <button className="button primary" disabled={busy}>
-              {busy ? 'Patientez…' : signup ? 'Créer mon compte' : 'Se connecter'}
+              {busy
+                ? translate('Patientez…')
+                : signup
+                  ? translate('Créer mon compte')
+                  : translate('Se connecter')}
               {busy ? (
                 <span className="button-spinner" aria-hidden="true" />
               ) : (
@@ -187,16 +208,16 @@ export default function AuthPage({ signup = false }) {
           <p className="auth-switch">
             {signup ? (
               <>
-                Déjà un compte ?{' '}
+                {translate('Déjà un compte ?')}{' '}
                 <Link to="/connexion" state={{ authTone: tone }}>
-                  Se connecter
+                  {translate('Se connecter')}
                 </Link>
               </>
             ) : (
               <>
-                Première visite ?{' '}
+                {translate('Première visite ?')}{' '}
                 <Link to="/inscription" state={{ authTone: tone }}>
-                  Créer un compte
+                  {translate('Créer un compte')}
                 </Link>
               </>
             )}
@@ -212,19 +233,22 @@ export default function AuthPage({ signup = false }) {
               }
             }}
           >
-            Explorer la démonstration <ArrowRight size={17} />
+            {translate('Explorer la démonstration')} <ArrowRight size={17} />
           </button>
         </div>
       </section>
-      <aside className="auth-visual d-none d-md-grid" aria-label="Présentation de Paynovix">
+      <aside
+        className="auth-visual d-none d-md-grid"
+        aria-label={translate('Présentation de Paynovix')}
+      >
         <div className="auth-visual-inner">
           <div>
             <h2>
-              Vos finances,
+              {translate('Vos finances,')}
               <br />
-              <em>sous contrôle.</em>
+              <em>{translate('sous contrôle.')}</em>
             </h2>
-            <p>Visualisez vos mouvements et suivez votre budget au même endroit.</p>
+            <p>{translate('Visualisez vos mouvements et suivez votre budget au même endroit.')}</p>
           </div>
           <div className="auth-art" aria-hidden="true">
             <span className="auth-orbit" />
@@ -238,7 +262,7 @@ export default function AuthPage({ signup = false }) {
               <span className="chip" />
               <div className="auth-bank-bottom">
                 <span className="auth-card-number">•••• •••• •••• 2027</span>
-                <small>Carte virtuelle</small>
+                <small>{translate('Carte virtuelle')}</small>
               </div>
             </div>
           </div>

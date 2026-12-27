@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language.js'
 import { number } from '../../utils/amounts.js'
 import { Sparkline } from '../charts/Sparkline.jsx'
 
@@ -39,7 +40,7 @@ export function Stat({
               {change > 0 ? '+' : ''}
               {number(change, 1)} %
             </span>
-            <span>vs le mois dernier</span>
+            <span>{translate('vs le mois dernier')}</span>
           </small>
         )}
         <Sparkline values={trend} label={trendLabel} />

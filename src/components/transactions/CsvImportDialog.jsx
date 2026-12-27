@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language.js'
 import { useState } from 'react'
 import { Modal } from '../common/Modal.jsx'
 import { Field, EditorActions } from '../common/Field.jsx'
@@ -17,7 +18,7 @@ export function CsvImportDialog({ onClose }) {
     setPreview(null)
     setError('')
     try {
-      if (file.size > 1_000_000) throw new Error('Le fichier dépasse la limite de 1 Mo.')
+      if (file.size > 1_000_000) throw new Error(translate('Le fichier dépasse la limite de 1 Mo.'))
       const raw = await file.text()
       setPreview(previewCsv(raw, data))
       setSource(raw)
@@ -28,7 +29,7 @@ export function CsvImportDialog({ onClose }) {
     }
   }
   return (
-    <Modal title="Importer des transactions CSV" onClose={onClose}>
+    <Modal title={translate('Importer des transactions CSV')} onClose={onClose}>
       <form
         className="form-grid"
         onSubmit={(event) => {
@@ -38,7 +39,7 @@ export function CsvImportDialog({ onClose }) {
               const checked = previewCsv(source, current)
               if (checked.errors.length || checked.rows.length !== preview?.rows.length)
                 throw new Error(
-                  'Les données ont changé. Rechargez le fichier pour revoir l’aperçu.',
+                  translate('Les données ont changé. Rechargez le fichier pour revoir l’aperçu.'),
                 )
               return { ...current, transactions: [...checked.rows, ...current.transactions] }
             }, 'Transactions importées.')
@@ -46,28 +47,29 @@ export function CsvImportDialog({ onClose }) {
             onClose()
         }}
       >
-        <Field label="CSV au format Paynovix" wide>
+        <Field label={translate('CSV au format Paynovix')} wide>
           <input type="file" accept=".csv,text/csv" disabled={busy} onChange={select} />
         </Field>
         <p className="wide muted">
-          Les catégories, cartes et comptes mentionnés doivent exister. Corrigez les lignes
-          signalées avant de relancer l’import.
+          {translate(
+            'Les catégories, cartes et comptes mentionnés doivent exister. Corrigez les lignes signalées avant de relancer l’import.',
+          )}
         </p>
         {error && (
           <p className="wide form-error" role="alert">
-            {error}
+            {translate(error)}
           </p>
         )}
         {preview && (
           <div className="wide">
             <p role="status">
-              {preview.rows.length} ligne(s) valide(s) sur {preview.count}.
+              {preview.rows.length} {translate('ligne(s) valide(s) sur')} {preview.count}.
             </p>
             {preview.errors.length > 0 && (
               <ul>
                 {preview.errors.slice(0, 10).map((item) => (
                   <li key={item.line}>
-                    Ligne {item.line} · {item.text}
+                    {translate('Ligne')} {item.line} · {translate(item.text)}
                   </li>
                 ))}
               </ul>
@@ -86,7 +88,7 @@ export function CsvImportDialog({ onClose }) {
         <EditorActions
           onClose={onClose}
           disabled={busy || !preview?.rows.length || Boolean(preview.errors.length)}
-          label="Importer"
+          label={translate('Importer')}
         />
       </form>
     </Modal>

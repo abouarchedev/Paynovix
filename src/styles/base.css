@@ -232,7 +232,7 @@ textarea {
   white-space: nowrap;
 }
 .brand-dot {
-  margin-left: -8px;
+  margin-inline-start: -8px;
   color: var(--primary);
 }
 .brand img {

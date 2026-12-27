@@ -1,3 +1,4 @@
+import { translate } from '../i18n/language.js'
 import { useState } from 'react'
 import { toast } from 'react-toastify'
 import { currentUser, logout } from '../services/authService.js'
@@ -24,7 +25,7 @@ export function AuthProvider({ children }) {
             logout()
             setUser(null)
           } catch (error) {
-            toast.error(error.message)
+            toast.error(translate(error.message))
           }
         },
       }}

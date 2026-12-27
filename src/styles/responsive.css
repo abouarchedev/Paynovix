@@ -6,7 +6,10 @@
   .main-content {
     padding-inline: 20px;
   }
-  .top-date {
+  .topbar-actions {
+    gap: 7px;
+  }
+  .global-search .search-key {
     display: none;
   }
   .tile-grid {
@@ -14,14 +17,36 @@
   }
 }
 @media (max-width: 880px) {
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding-block: 7px;
+  }
+  .topbar-title {
+    margin-inline-end: auto;
+  }
+  .local-clock {
+    order: 1;
+    grid-template-columns: auto 1fr auto;
+    flex-basis: 100%;
+    min-height: 32px;
+    margin-inline-end: 0;
+    padding: 3px 8px;
+    border: 0;
+    border-radius: var(--control-radius);
+    background: var(--soft);
+  }
+  .local-clock-icon {
+    grid-row: auto;
+  }
   .workspace {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
   .sidebar,
   .collapsed .sidebar {
     width: min(268px, 86vw);
     visibility: hidden;
-    transform: translateX(-105%);
+    transform: translateX(var(--sidebar-entry, -105%));
     transition:
       transform var(--nav-change),
       visibility var(--nav-change);
@@ -118,7 +143,7 @@
   .transaction-amount {
     grid-column: 2;
     grid-row: 1;
-    text-align: right;
+    text-align: end;
     align-self: center;
   }
   .finance-table .transaction-amount > strong {
@@ -133,7 +158,7 @@
   }
   .transaction-date {
     color: var(--muted);
-    text-align: right;
+    text-align: end;
     font-size: 11px;
   }
   .transaction-actions {
@@ -163,7 +188,7 @@
   .topbar {
     padding: 8px 10px;
     min-height: 59px;
-    gap: 6px;
+    column-gap: 6px;
   }
   .topbar-title,
   .topbar-actions {
@@ -221,7 +246,7 @@
     flex-wrap: wrap;
   }
   .notifications {
-    right: -35px;
+    inset-inline-end: -35px;
   }
   .Toastify__toast-container--bottom-right {
     bottom: 12px;
@@ -229,7 +254,7 @@
     left: 12px;
     width: auto;
     max-width: 350px;
-    margin-left: auto;
+    margin-inline-start: auto;
   }
   .tile-grid {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 194px), 1fr));
@@ -288,6 +313,10 @@
 }
 
 @keyframes toast-lifecycle {
-  from { opacity: 1; }
-  to { opacity: 1; }
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+  }
 }

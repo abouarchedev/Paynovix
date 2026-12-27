@@ -1,3 +1,4 @@
+import { translate, translateNotice } from '../../i18n/language.js'
 import { useId } from 'react'
 import { Bell } from 'lucide-react'
 import { Dropdown } from '../common/Dropdown.jsx'
@@ -21,7 +22,7 @@ export function NotificationDropdown({ notices }) {
         <span className="notification-trigger">
           <IconButton
             icon={Bell}
-            label="Notifications"
+            label={translate('Notifications')}
             className="notification-button"
             aria-describedby={unread ? unreadId : undefined}
             {...props}
@@ -29,7 +30,7 @@ export function NotificationDropdown({ notices }) {
           {unread && (
             <span className="notification-dot">
               <span id={unreadId} className="visually-hidden">
-                Nouvelles notifications
+                {translate('Nouvelles notifications')}
               </span>
             </span>
           )}
@@ -38,21 +39,24 @@ export function NotificationDropdown({ notices }) {
     >
       {() => (
         <>
-          <h2>Notifications</h2>
+          <h2>{translate('Notifications')}</h2>
           {notices.length ? (
             <ul className="notification-feed">
               {notices.map((notice) => (
                 <li className="notice" key={notice.id}>
                   <Bell size={16} aria-hidden="true" />
                   <div>
-                    {notice.text}
+                    {translateNotice(notice.text)}
                     <small>{dateLabel(notice.stamp)}</small>
                   </div>
                 </li>
               ))}
             </ul>
           ) : (
-            <Empty title="Vous êtes à jour" text="Les événements financiers apparaîtront ici." />
+            <Empty
+              title={translate('Vous êtes à jour')}
+              text={translate('Les événements financiers apparaîtront ici.')}
+            />
           )}
         </>
       )}

@@ -1,7 +1,8 @@
+import { translate } from '../../i18n/language.js'
 import { Empty } from '../common/Empty.jsx'
 
 export function ChartEmpty({
-  text = 'Les transactions enregistrées alimentent ce graphique.',
+  text = translate('Les transactions enregistrées alimentent ce graphique.'),
 } = {}) {
-  return <Empty title="Aucun mouvement sur cette période" text={text} />
+  return <Empty title={translate('Aucun mouvement sur cette période')} text={text} />
 }

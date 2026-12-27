@@ -1,9 +1,10 @@
+import { translate } from '../i18n/language.js'
 import { useState } from 'react'
 import { ArrowDownUp, RefreshCw } from 'lucide-react'
 import { useFinance } from '../hooks/useFinance.js'
 import { useExchangeRates } from '../hooks/useExchangeRates.js'
 import { rateBetween } from '../services/currencyService.js'
-import { positive, money, number } from '../utils/amounts.js'
+import { positive, money, normalizeDecimal, number } from '../utils/amounts.js'
 import { PageTitle } from '../components/common/PageTitle.jsx'
 import { Field } from '../components/common/Field.jsx'
 import { CurrencyOptions } from '../components/common/CurrencyOptions.jsx'
@@ -18,9 +19,10 @@ export default function Converter() {
   const [amount, setAmount] = useState('100')
   const [manual, setManual] = useState('')
   const baseRate = rateBetween(rates, from, to)
-  const manualRate = Number(manual.replace(',', '.'))
+  const manualRate = Number(normalizeDecimal(manual))
   const rate = baseRate || (positive(manualRate) ? manualRate : null)
-  const parsed = /^\d+(?:[,.]\d+)?$/.test(amount.trim()) ? Number(amount.replace(',', '.')) : NaN
+  const normalizedAmount = normalizeDecimal(amount)
+  const parsed = /^\d+(?:\.\d+)?$/.test(normalizedAmount) ? Number(normalizedAmount) : NaN
   const result = rate && Number.isFinite(parsed * rate) ? money(parsed * rate, to) : '—'
   function invert() {
     setFrom(to)
@@ -30,12 +32,12 @@ export default function Converter() {
   return (
     <>
       <PageTitle
-        title="Convertisseur de devises"
-        text="Comparez des montants à partir de taux de change indicatifs."
+        title={translate('Convertisseur de devises')}
+        text={translate('Comparez des montants à partir de taux de change indicatifs.')}
         actions={
           <button className="button secondary" disabled={loading} onClick={refresh}>
             <RefreshCw size={17} className={loading ? 'icon-spinning' : undefined} />{' '}
-            {loading ? 'Actualisation…' : 'Actualiser les taux'}
+            {loading ? translate('Actualisation…') : translate('Actualiser les taux')}
           </button>
         }
       />
@@ -43,9 +45,9 @@ export default function Converter() {
         <div className="col-12 col-lg-7">
           <section className="panel compact-panel conversion-panel">
             <div className="panel-title">
-              <h2>Nouvelle conversion</h2>
+              <h2>{translate('Nouvelle conversion')}</h2>
             </div>
-            <Field label="Montant">
+            <Field label={translate('Montant')}>
               <input
                 className="converting-amount"
                 inputMode="decimal"
@@ -54,7 +56,7 @@ export default function Converter() {
               />
             </Field>
             <div className="currency-pair">
-              <Field label="De">
+              <Field label={translate('De')}>
                 <span className="currency-select">
                   <span aria-hidden="true">{currencyFlags[from]}</span>
                   <select
@@ -70,12 +72,12 @@ export default function Converter() {
               </Field>
               <button
                 className="icon-button swap"
-                aria-label="Inverser les devises"
+                aria-label={translate('Inverser les devises')}
                 onClick={invert}
               >
                 <ArrowDownUp size={19} />
               </button>
-              <Field label="Vers">
+              <Field label={translate('Vers')}>
                 <span className="currency-select">
                   <span aria-hidden="true">{currencyFlags[to]}</span>
                   <select
@@ -91,17 +93,17 @@ export default function Converter() {
               </Field>
             </div>
             {!baseRate && (
-              <Field label={'Taux manuel · ' + to + ' pour 1 ' + from}>
+              <Field label={translate('Taux manuel · {to} pour 1 {from}', { from, to })}>
                 <input
                   inputMode="decimal"
                   value={manual}
                   onChange={(e) => setManual(e.target.value)}
-                  placeholder="Saisir le taux"
+                  placeholder={translate('Saisir le taux')}
                 />
               </Field>
             )}
             <div className="conversion-result" aria-live="polite">
-              <span>Montant converti</span>
+              <span>{translate('Montant converti')}</span>
               <strong>{data.settings.hideAmounts ? '••••••' : result}</strong>
               <small>
                 {rate
@@ -111,8 +113,8 @@ export default function Converter() {
                     number(rate, 8) +
                     ' ' +
                     to +
-                    (baseRate ? '' : ' · taux manuel')
-                  : 'Taux indisponible. Saisissez un taux manuel pour continuer.'}
+                    (baseRate ? '' : translate(' · taux manuel'))
+                  : translate('Taux indisponible. Saisissez un taux manuel pour continuer.')}
               </small>
             </div>
           </section>
@@ -120,7 +122,7 @@ export default function Converter() {
         <div className="col-12 col-lg-5">
           <section className="panel compact-panel">
             <div className="panel-title">
-              <h2>Taux par rapport au MAD</h2>
+              <h2>{translate('Taux par rapport au MAD')}</h2>
             </div>
             <RateList all />
           </section>

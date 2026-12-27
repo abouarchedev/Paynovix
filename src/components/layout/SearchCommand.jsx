@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language.js'
 import { useId, useState } from 'react'
 import { ArrowLeftRight, ArrowRight, Search } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -15,7 +16,7 @@ export function SearchCommand({ transactions, cards, onClose }) {
   const listId = useId()
   const term = normalize(query)
   const pages = navigation.filter((item) =>
-    normalize(item.label + ' ' + item.keywords).includes(term),
+    normalize(translate(item.label) + ' ' + item.label + ' ' + item.keywords).includes(term),
   )
   const recent = term
     ? [...transactions]
@@ -30,13 +31,18 @@ export function SearchCommand({ transactions, cards, onClose }) {
         .slice(0, 5)
     : []
   const options = [
-    ...pages.map((item) => ({ ...item, id: item.path, group: 'Pages' })),
+    ...pages.map((item) => ({
+      ...item,
+      label: translate(item.label),
+      id: item.path,
+      group: translate('Pages'),
+    })),
     ...recent.map((item) => ({
       id: item.id,
       label: item.title,
       path: '/transactions?detail=' + encodeURIComponent(item.id),
       icon: ArrowLeftRight,
-      group: 'Transactions',
+      group: translate('Transactions'),
     })),
   ]
   const selected = options[Math.min(active, Math.max(0, options.length - 1))]
@@ -54,7 +60,11 @@ export function SearchCommand({ transactions, cards, onClose }) {
   }
 
   return (
-    <Modal className="command-dialog" title="Rechercher dans Paynovix" onClose={onClose}>
+    <Modal
+      className="command-dialog"
+      title={translate('Rechercher dans Paynovix')}
+      onClose={onClose}
+    >
       <form
         onSubmit={(event) => {
           event.preventDefault()
@@ -68,8 +78,8 @@ export function SearchCommand({ transactions, cards, onClose }) {
             value={query}
             role="combobox"
             autoComplete="off"
-            aria-label="Rechercher des pages ou des transactions"
-            placeholder="Une page ou une transaction…"
+            aria-label={translate('Rechercher des pages ou des transactions')}
+            placeholder={translate('Une page ou une transaction…')}
             aria-expanded="true"
             aria-controls={listId}
             aria-activedescendant={selected ? listId + '-' + options.indexOf(selected) : undefined}
@@ -87,7 +97,7 @@ export function SearchCommand({ transactions, cards, onClose }) {
           className="command-results"
           id={listId}
           role="listbox"
-          aria-label="Résultats de recherche"
+          aria-label={translate('Résultats de recherche')}
         >
           {options.map(({ id, label, path, group, icon: Icon }, index) => (
             <li
@@ -110,18 +120,18 @@ export function SearchCommand({ transactions, cards, onClose }) {
         </ul>
         {!options.length && (
           <p className="command-empty" role="status">
-            Aucune page ni transaction correspondante.
+            {translate('Aucune page ni transaction correspondante.')}
           </p>
         )}
         <div className="command-footer">
-          <small>↑ ↓ pour parcourir · Entrée pour ouvrir</small>
+          <small>{translate('↑ ↓ pour parcourir · Entrée pour ouvrir')}</small>
           {term && (
             <button
               type="button"
               className="text-link"
               onClick={() => open('/transactions?q=' + encodeURIComponent(query.trim()))}
             >
-              Rechercher dans les transactions <ArrowRight size={14} />
+              {translate('Rechercher dans les transactions')} <ArrowRight size={14} />
             </button>
           )}
         </div>

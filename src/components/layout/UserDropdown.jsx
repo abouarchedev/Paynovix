@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language.js'
 import { ChevronDown, LogOut, Settings2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Dropdown } from '../common/Dropdown.jsx'
@@ -14,6 +15,7 @@ export function UserDropdown({
 }) {
   const { data } = useFinance()
   const sidebar = placement === 'sidebar'
+  const name = user.demo ? translate(user.name) : user.name
   return (
     <Dropdown
       onOpen={onOpen}
@@ -23,14 +25,16 @@ export function UserDropdown({
         <button
           type="button"
           className={sidebar ? 'side-profile' : 'profile-button'}
-          aria-label={sidebar ? 'Menu du compte' : 'Menu du profil'}
+          aria-label={sidebar ? translate('Menu du compte') : translate('Menu du profil')}
           {...tooltipEvents}
           {...props}
         >
-          <UserAvatar name={user.name} avatar={data.avatar} />
+          <UserAvatar name={name} avatar={data.avatar} />
           <span className="profile-label">
-            <strong>{user.name}</strong>
-            {sidebar && <small>{user.demo ? 'Compte démo' : 'Compte personnel'}</small>}
+            <strong>{name}</strong>
+            {sidebar && (
+              <small>{user.demo ? translate('Compte démo') : translate('Compte personnel')}</small>
+            )}
           </span>
           <ChevronDown size={15} aria-hidden="true" />
         </button>
@@ -39,10 +43,12 @@ export function UserDropdown({
       {(close) => (
         <>
           <div className="account-menu-heading">
-            <UserAvatar name={user.name} avatar={data.avatar} />
+            <UserAvatar name={name} avatar={data.avatar} />
             <span>
-              {user.name}
-              <small>{user.demo ? 'Compte de démonstration' : 'Compte personnel'}</small>
+              {name}
+              <small>
+                {user.demo ? translate('Compte de démonstration') : translate('Compte personnel')}
+              </small>
             </span>
           </div>
           <Link
@@ -52,10 +58,10 @@ export function UserDropdown({
               onNavigate?.()
             }}
           >
-            <Settings2 size={16} aria-hidden="true" /> Mon profil
+            <Settings2 size={16} aria-hidden="true" /> {translate('Mon profil')}
           </Link>
           <button type="button" onClick={signOut}>
-            <LogOut size={16} aria-hidden="true" /> Se déconnecter
+            <LogOut size={16} aria-hidden="true" /> {translate('Se déconnecter')}
           </button>
         </>
       )}

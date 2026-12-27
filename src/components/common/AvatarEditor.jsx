@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language.js'
 import { useState } from 'react'
 import { ImagePlus } from 'lucide-react'
 import { avatarChoices, avatarColors } from '../../data/avatars.js'
@@ -46,11 +47,11 @@ export function AvatarEditor({ name, avatar }) {
       <div className="avatar-preview wide">
         <UserAvatar name={name} avatar={draft} large />
         <div>
-          <strong>Aperçu du profil</strong>
-          <small>Photo recadrée au centre et conservée dans ce navigateur.</small>
+          <strong>{translate('Aperçu du profil')}</strong>
+          <small>{translate('Photo recadrée au centre et conservée dans ce navigateur.')}</small>
         </div>
       </div>
-      <Field label="Style de l’avatar">
+      <Field label={translate('Style de l’avatar')}>
         <select
           disabled={busy}
           value={draft.kind}
@@ -58,12 +59,12 @@ export function AvatarEditor({ name, avatar }) {
         >
           {Object.entries(avatarChoices).map(([key, label]) => (
             <option key={key} value={key}>
-              {label}
+              {translate(label)}
             </option>
           ))}
         </select>
       </Field>
-      <Field label="Couleur de fond">
+      <Field label={translate('Couleur de fond')}>
         <select
           disabled={busy}
           value={draft.color}
@@ -71,17 +72,17 @@ export function AvatarEditor({ name, avatar }) {
         >
           {Object.keys(avatarColors).map((key) => (
             <option key={key} value={key}>
-              {colorLabels[key]}
+              {translate(colorLabels[key])}
             </option>
           ))}
         </select>
       </Field>
       <div className="settings-actions wide">
         <label className="button secondary file-button">
-          <ImagePlus size={16} /> Importer une photo
+          <ImagePlus size={16} /> {translate('Importer une photo')}
           <input
             type="file"
-            aria-label="Importer une photo"
+            aria-label={translate('Importer une photo')}
             accept={photoTypes.join(',')}
             disabled={busy}
             onChange={loadPhoto}
@@ -94,23 +95,23 @@ export function AvatarEditor({ name, avatar }) {
             disabled={busy}
             onClick={() => setDraft({ ...draft, photo: '' })}
           >
-            Retirer la photo
+            {translate('Retirer la photo')}
           </button>
         )}
       </div>
       {busy && (
         <p role="status" className="muted wide">
-          Préparation de la photo…
+          {translate('Préparation de la photo…')}
         </p>
       )}
       {error && (
         <p className="form-error wide" role="alert">
-          {error}
+          {translate(error)}
         </p>
       )}
       <div className="wide">
         <button className="button primary" disabled={busy}>
-          Enregistrer l’avatar
+          {translate('Enregistrer l’avatar')}
         </button>
       </div>
     </form>

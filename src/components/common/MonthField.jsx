@@ -1,11 +1,11 @@
+import { getLocale, translate } from '../../i18n/language.js'
 import { Field } from './Field.jsx'
 
-const monthNames = Array.from({ length: 12 }, (_, month) =>
-  new Intl.DateTimeFormat('fr-MA', { month: 'long', timeZone: 'UTC' }).format(
-    new Date(Date.UTC(2024, month, 1)),
-  ),
-)
 export function MonthField({ label, value, onChange }) {
+  const monthFormat = new Intl.DateTimeFormat(getLocale(), { month: 'long', timeZone: 'UTC' })
+  const monthNames = Array.from({ length: 12 }, (_, month) =>
+    monthFormat.format(new Date(Date.UTC(2024, month, 1))),
+  )
   const [year, month] = value.split('-')
   const years = Array.from({ length: 41 }, (_, index) => new Date().getFullYear() - 20 + index)
   if (!years.includes(Number(year))) years.push(Number(year))
@@ -24,9 +24,9 @@ export function MonthField({ label, value, onChange }) {
           })}
         </select>
       </Field>
-      <Field label="Année">
+      <Field label={translate('Année')}>
         <select
-          aria-label={'Année · ' + label}
+          aria-label={translate('Année · ') + label}
           value={year}
           onChange={(e) => onChange(e.target.value + '-' + month)}
         >

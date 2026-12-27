@@ -1,3 +1,5 @@
+import { categoryName } from '../../i18n/categoryName.js'
+import { translate } from '../../i18n/language.js'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { number } from '../../utils/amounts.js'
 import { spendingGroups } from '../../utils/calculations.js'
@@ -8,13 +10,20 @@ import { useFinance } from '../../hooks/useFinance.js'
 export function Donut({ items, categories }) {
   const { data, format } = useFinance()
   const animate = !useReducedMotion()
-  if (data.settings.hideAmounts) return <ChartEmpty text="Montants masqués" />
-  const groups = spendingGroups(items, categories)
+  if (data.settings.hideAmounts) return <ChartEmpty text={translate('Montants masqués')} />
+  const groups = spendingGroups(items, categories).map((group) => ({
+    ...group,
+    name: categoryName(group),
+  }))
   const total = groups.reduce((sum, c) => sum + c.value, 0)
   if (!groups.length) return <ChartEmpty />
   return (
     <>
-      <div className="donut" role="img" aria-label="Répartition des dépenses par catégorie">
+      <div
+        className="donut"
+        role="img"
+        aria-label={translate('Répartition des dépenses par catégorie')}
+      >
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <PieChart>
             <Pie
@@ -46,7 +55,7 @@ export function Donut({ items, categories }) {
           </PieChart>
         </ResponsiveContainer>
         <div className="donut-total">
-          <span>Total des dépenses</span>
+          <span>{translate('Total des dépenses')}</span>
           <strong>{format(total)}</strong>
         </div>
       </div>

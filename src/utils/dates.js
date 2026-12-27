@@ -1,3 +1,5 @@
+import { getLocale } from '../i18n/language.js'
+
 export function day(d = new Date()) {
   return [
     d.getFullYear(),
@@ -8,7 +10,7 @@ export function day(d = new Date()) {
 export const validDay = (s) =>
   typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && day(new Date(s + 'T12:00:00')) === s
 export const dateLabel = (s, opts = { day: 'numeric', month: 'short', year: 'numeric' }) =>
-  new Intl.DateTimeFormat('fr-MA', opts).format(new Date(s.length === 10 ? s + 'T12:00:00' : s))
+  new Intl.DateTimeFormat(getLocale(), opts).format(new Date(s.length === 10 ? s + 'T12:00:00' : s))
 export function periodRange(period, start = '', end = '', now = new Date()) {
   const d = new Date(now)
   if (period === 'custom') return [start, end]

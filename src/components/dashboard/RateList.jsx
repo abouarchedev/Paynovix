@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language.js'
 import { currencyFlags } from '../../data/catalogs.js'
 import { money } from '../../utils/amounts.js'
 import { dateLabel } from '../../utils/dates.js'
@@ -7,7 +8,7 @@ import { rateBetween } from '../../services/currencyService.js'
 function RateCredit() {
   return (
     <a href="https://www.exchangerate-api.com/" target="_blank" rel="noreferrer">
-      Taux fournis par ExchangeRate-API
+      {translate('Taux fournis par ExchangeRate-API')}
     </a>
   )
 }
@@ -21,7 +22,7 @@ export function RateList({ all = false }) {
     <div className="rates-content">
       {loading && !snapshot && (
         <p role="status" className="muted">
-          Chargement des taux…
+          {translate('Chargement des taux…')}
         </p>
       )}
       {codes.map((code) => (
@@ -44,10 +45,10 @@ export function RateList({ all = false }) {
         {snapshot && (
           <span>
             {dateLabel(new Date(snapshot.updated).toISOString())}
-            {stale ? ' · en cache, potentiellement obsolètes' : ''}
+            {stale ? translate(' · en cache, potentiellement obsolètes') : ''}
           </span>
         )}
-        {error && <span role="status">{error}</span>}
+        {error && <span role="status">{translate(error)}</span>}
       </div>
     </div>
   )

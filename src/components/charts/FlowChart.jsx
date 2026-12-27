@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language.js'
 import {
   Area,
   AreaChart,
@@ -25,12 +26,16 @@ export function FlowChart({
 }) {
   const { data, format, currency } = useFinance()
   const animate = !useReducedMotion()
-  if (data.settings.hideAmounts) return <ChartEmpty text="Montants masqués" />
+  if (data.settings.hideAmounts) return <ChartEmpty text={translate('Montants masqués')} />
   const activity =
     kind === 'balance' ? balanceActivity(data, balanceRange) : { items, startingBalance: 0 }
   if (!activity.items.length && kind !== 'balance') return <ChartEmpty />
   if (!activity.items.length && kind === 'balance')
-    return <ChartEmpty text={'Solde sur cette période : ' + format(activity.startingBalance)} />
+    return (
+      <ChartEmpty
+        text={translate('Solde sur cette période : ') + format(activity.startingBalance)}
+      />
+    )
   const rows = timeSeries(activity.items, bucket, fill, activity.startingBalance)
   const axis = (value) => {
     const rendered = format(value)
@@ -71,10 +76,10 @@ export function FlowChart({
       role="group"
       aria-label={
         kind === 'bars'
-          ? 'Comparatif des revenus et des dépenses'
+          ? translate('Comparatif des revenus et des dépenses')
           : kind === 'saving'
-            ? 'Évolution de l’épargne'
-            : 'Évolution du solde'
+            ? translate('Évolution de l’épargne')
+            : translate('Évolution du solde')
       }
     >
       <ResponsiveContainer width="100%" height="100%" minWidth={0}>
@@ -109,7 +114,7 @@ export function FlowChart({
             <Area
               isAnimationActive={animate}
               animationDuration={430}
-              name={kind === 'saving' ? 'Épargne' : 'Solde cumulé'}
+              name={kind === 'saving' ? translate('Épargne') : translate('Solde cumulé')}
               dataKey={kind === 'saving' ? 'balance' : 'cumulative'}
               type="monotone"
               dot={rows.length === 1}

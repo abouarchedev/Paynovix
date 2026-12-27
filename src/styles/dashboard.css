@@ -166,7 +166,7 @@
 }
 .panel-title h2 svg {
   vertical-align: -4px;
-  margin-right: 4px;
+  margin-inline-end: 4px;
   color: var(--link);
 }
 .panel-title p {
@@ -439,7 +439,7 @@
   font-size: 11px;
 }
 .recent-row > strong {
-  text-align: right;
+  text-align: end;
 }
 .progress-label,
 .budget-caption,
@@ -480,7 +480,7 @@
 .budget-state {
   font-weight: 670;
   color: var(--green);
-  text-align: right;
+  text-align: end;
 }
 .budget-state.warning {
   color: #a56814;
@@ -509,7 +509,7 @@
   font-size: 13px;
 }
 .flag {
-  margin-right: 6px;
+  margin-inline-end: 6px;
 }
 .rate-meta {
   display: grid;
@@ -606,8 +606,8 @@
   background: color-mix(in srgb, currentColor 10%, var(--surface));
 }
 .month-summary dl > div {
-  border-left: 2px solid var(--chart-secondary);
-  padding-left: 12px;
+  border-inline-start: 2px solid var(--chart-secondary);
+  padding-inline-start: 12px;
 }
 .rate-meta [role='status'] {
   border: 1px solid var(--border);

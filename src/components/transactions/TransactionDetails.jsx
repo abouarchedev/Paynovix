@@ -1,3 +1,5 @@
+import { accountName, categoryName } from '../../i18n/categoryName.js'
+import { translate } from '../../i18n/language.js'
 import { useState } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
 import { useFinance } from '../../hooks/useFinance.js'
@@ -14,16 +16,16 @@ export function TransactionDetails({ id, onClose }) {
   const t = data.transactions.find((item) => item.id === id)
   if (!t)
     return (
-      <Modal title="Transaction indisponible" onClose={onClose}>
-        <p>Cette transaction n’est plus disponible.</p>
+      <Modal title={translate('Transaction indisponible')} onClose={onClose}>
+        <p>{translate('Cette transaction n’est plus disponible.')}</p>
       </Modal>
     )
   const operation = operations[t.operation]
   const card = data.cards.find((item) => item.id === t.cardId)
   const details = [
-    ['Nature', operation?.label],
-    ['Type', typeLabel(t.type)],
-    ['Catégorie', data.categories.find((c) => c.id === t.category)?.name],
+    [translate('Nature'), translate(operation?.label)],
+    [translate('Type'), translate(typeLabel(t.type))],
+    [translate('Catégorie'), categoryName(data.categories.find((c) => c.id === t.category))],
     [
       partyLabels[
         t.sender
@@ -33,22 +35,28 @@ export function TransactionDetails({ id, onClose }) {
             : t.merchant
               ? 'merchant'
               : operation?.party
-      ] || 'Contrepartie',
+      ] || translate('Contrepartie'),
       partyName(t),
     ],
-    ['Date', dateLabel(t.date)],
-    ['Heure', t.time],
-    ['Paiement', t.payment],
-    ['Compte', data.accounts.find((a) => a.id === (t.accountId || 'principal'))?.name],
-    ['Carte', card && card.name + ' · ' + card.digits + (card.archived ? ' (archivée)' : '')],
-    ['Référence', t.reference],
+    [translate('Date'), dateLabel(t.date)],
+    [translate('Heure'), t.time],
+    [translate('Paiement'), translate(t.payment)],
     [
-      'Montant d’origine',
+      translate('Compte'),
+      accountName(data.accounts.find((a) => a.id === (t.accountId || 'principal'))),
+    ],
+    [
+      translate('Carte'),
+      card && card.name + ' · ' + card.digits + (card.archived ? translate(' (archivée)') : ''),
+    ],
+    [translate('Référence'), t.reference],
+    [
+      translate('Montant d’origine'),
       data.settings.hideAmounts ? '••••••' : money(t.amount / scale(t.currency), t.currency),
     ],
-    ['Montant de référence', data.settings.hideAmounts ? '••••••' : money(t.mad / 100)],
+    [translate('Montant de référence'), data.settings.hideAmounts ? '••••••' : money(t.mad / 100)],
     [
-      'Taux historique',
+      translate('Taux historique'),
       t.currency !== 'MAD'
         ? '1 ' +
           t.currency +
@@ -57,15 +65,15 @@ export function TransactionDetails({ id, onClose }) {
           ' MAD · ' +
           dateLabel(t.rateDate) +
           ' · ' +
-          (t.rateSource === 'api' ? 'API' : 'Manuel')
+          (t.rateSource === 'api' ? 'API' : translate('Manuel'))
         : null,
     ],
-    ['Description', t.description],
+    [translate('Description'), t.description],
   ]
   if (deleting)
     return (
       <Confirm
-        title="Supprimer la transaction ?"
+        title={translate('Supprimer la transaction ?')}
         text={'Cette action supprimera « ' + t.title + ' ».'}
         onClose={() => setDeleting(false)}
         onConfirm={() => {
@@ -101,10 +109,10 @@ export function TransactionDetails({ id, onClose }) {
             setTransaction(t)
           }}
         >
-          <Pencil size={16} /> Modifier
+          <Pencil size={16} /> {translate('Modifier')}
         </button>
         <button className="button danger" onClick={() => setDeleting(true)}>
-          <Trash2 size={16} /> Supprimer
+          <Trash2 size={16} /> {translate('Supprimer')}
         </button>
       </div>
     </Modal>

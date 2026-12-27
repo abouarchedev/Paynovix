@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language.js'
 import { useState } from 'react'
 import { day, dateLabel } from '../../utils/dates.js'
 
@@ -14,10 +15,10 @@ export function MonthCalendar({ month, events }) {
 
   return (
     <div className="month-calendar">
-      <div className="calendar-grid" aria-label="Jours du mois">
+      <div className="calendar-grid" aria-label={translate('Jours du mois')}>
         {weekdays.map((weekday) => (
           <span key={weekday} className="calendar-weekday">
-            {weekday}
+            {translate(weekday)}
           </span>
         ))}
         {Array.from({ length: offset }, (_, index) => (
@@ -33,7 +34,9 @@ export function MonthCalendar({ month, events }) {
               onClick={() => setSelection(date)}
               aria-pressed={selected === date}
               aria-current={date === day() ? 'date' : undefined}
-              aria-label={dateLabel(date) + ' · ' + items.length + ' événement(s)'}
+              aria-label={
+                dateLabel(date) + ' · ' + translate('{count} événement(s)', { count: items.length })
+              }
             >
               <span>{index + 1}</span>
               {items.length > 0 && <small>{items.length}</small>}
@@ -53,7 +56,7 @@ export function MonthCalendar({ month, events }) {
               ))}
             </ul>
           ) : (
-            <p className="muted">Aucun événement pour ce jour.</p>
+            <p className="muted">{translate('Aucun événement pour ce jour.')}</p>
           )}
         </div>
       )}

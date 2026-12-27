@@ -550,7 +550,7 @@
   border-inline: 0;
   border-bottom: 0;
   background: transparent;
-  text-align: left;
+  text-align: start;
   color: var(--text);
   padding-inline: 4px;
 }
@@ -570,7 +570,7 @@
   border: 0;
   background: transparent;
   color: var(--text);
-  text-align: left;
+  text-align: start;
   font: inherit;
   font-weight: 700;
   overflow-wrap: anywhere;

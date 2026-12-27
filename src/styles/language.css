@@ -1,0 +1,59 @@
+.language-select,
+.auth-options {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.language-select {
+  flex: none;
+  color: var(--muted);
+}
+
+.language-select select {
+  width: auto;
+  min-height: 36px;
+  font-size: 0.82rem;
+}
+
+.language-select-compact {
+  position: relative;
+}
+
+.language-select-compact > svg {
+  position: absolute;
+  inset-inline-start: 7px;
+  pointer-events: none;
+}
+
+.language-select-compact select {
+  padding-inline: 27px 5px;
+}
+
+:root[dir='rtl'] {
+  --sidebar-entry: 105%;
+  --switch-travel: -18px;
+}
+
+[dir='rtl'] .pagination-line button svg {
+  transform: scaleX(-1);
+}
+
+[dir='rtl'] .brand,
+[dir='rtl'] .auth-card-number,
+[dir='rtl'] .virtual-number,
+[dir='rtl'] input:is([type='email'], [type='tel'], [type='password'], [inputmode='decimal']) {
+  direction: ltr;
+}
+
+@media (max-width: 640px) {
+  .language-select-compact > svg,
+  .auth-options .language-select > span,
+  .auth-options .language-select > svg {
+    display: none;
+  }
+
+  .language-select-compact select {
+    padding-inline: 3px;
+  }
+}
